@@ -32,7 +32,7 @@ export class Landing {
   protected readonly leader = signal<{ d: string; length: number } | null>(null);
   /** Risk categories the hero headline rolls through ("Understand the fine print on ___."). */
   protected readonly words = ['liability', 'payment terms', 'IP rights', 'non-competes', 'termination'];
-  /** The slot ends on a copy of the first word, so the last roll moves forward instead of rewinding. */
+  /** The slot ends on a copy of the first word, so each loop rolls forward and then jumps back unseen. */
   protected readonly slotWords = [...this.words, this.words[0]];
   protected readonly facts = [
     { value: '8', label: 'risk categories' },
@@ -47,9 +47,9 @@ export class Landing {
   /** True once the content sheet slides under the nav, which then switches to its light tone. */
   protected readonly navLight = signal(false);
   protected readonly wordIndex = signal(0);
+  /** True for the instant the slot jumps from the copy of the first word back to the real one, with no transition. */
+  protected readonly snapping = signal(false);
   protected readonly linked = signal(false);
-  /** The facts marquee can be paused from the keyboard or by touch, not only by hovering (WCAG 2.2.2). */
-  protected readonly marqueePaused = signal(false);
 
   protected readonly categories: Category[] = [
     { name: 'Payment terms', checks: 'When and how you are paid, late fees, and how invoices may be disputed.' },
@@ -76,24 +76,42 @@ export class Landing {
       // People who ask for reduced motion get the finished page: no roll, no marquee, no card animations.
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
         host.classList.add('motion');
-        // One pass through the words, ending on the first again: no endless motion beside the copy.
+        const frames = new Set<number>();
+        cleanups.push(() => frames.forEach(cancelAnimationFrame));
+        // The headline keeps rolling. At the copy of the first word it jumps back to the real one without a
+        // transition (same word, so nothing visibly moves), then rolls on to the second.
         const timer = setInterval(() => {
-          this.wordIndex.update(i => i + 1);
-          if (this.wordIndex() === this.words.length) clearInterval(timer);
+          if (this.wordIndex() < this.words.length) {
+            this.wordIndex.update(i => i + 1);
+            return;
+          }
+          this.snapping.set(true);
+          this.wordIndex.set(0);
+          const settle = requestAnimationFrame(() => {
+            frames.delete(settle);
+            const roll = requestAnimationFrame(() => {
+              frames.delete(roll);
+              this.snapping.set(false);
+              this.wordIndex.set(1);
+            });
+            frames.add(roll);
+          });
+          frames.add(settle);
         }, 2600);
         cleanups.push(() => clearInterval(timer));
 
-        // Each sample card plays once, when part of it is on screen.
-        const frames = new Set<number>();
-        cleanups.push(() => frames.forEach(cancelAnimationFrame));
+        // Each sample card plays whenever it comes into view, and resets once it is fully out of view.
         const cards = new IntersectionObserver((entries) => {
-          for (const entry of entries.filter(e => e.isIntersecting)) {
+          for (const entry of entries) {
             const card = entry.target as HTMLElement;
-            card.classList.add('play');
-            card.querySelectorAll<HTMLElement>('[data-count]').forEach(el => countUp(el, frames));
-            cards.unobserve(card);
+            if (entry.intersectionRatio >= 0.15 && !card.classList.contains('play')) {
+              card.classList.add('play');
+              card.querySelectorAll<HTMLElement>('[data-count]').forEach(el => countUp(el, frames));
+            } else if (!entry.isIntersecting) {
+              card.classList.remove('play');
+            }
           }
-        }, { threshold: 0.15 });
+        }, { threshold: [0, 0.15] });
         host.querySelectorAll('.mock').forEach(card => cards.observe(card));
         cleanups.push(() => cards.disconnect());
       }
