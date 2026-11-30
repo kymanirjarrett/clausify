@@ -2,7 +2,7 @@
 
 <!-- impeccable:product-schema 1 -->
 
-Visual and product context for the Angular frontend. This folder's `DESIGN.md` is the visual system; the rules the code implements are in `docs/spec.md`.
+Visual and product context for the Angular frontend. This folder's `DESIGN.md` is the visual system; the rules the code implements are in `course/docs/spec.md`.
 
 ## Platform
 

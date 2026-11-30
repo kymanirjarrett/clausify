@@ -43,9 +43,7 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
-# Impeccable: review captures and per-machine settings stay local; PRODUCT.md, DESIGN.md and surfaces/ are shared
-.impeccable/review/
-.impeccable/build/
-.impeccable/mocks/
-.impeccable/config.local.json
-.impeccable/questions/
+# Impeccable design tooling stays local
+.impeccable/
+DESIGN.md
+PRODUCT.md

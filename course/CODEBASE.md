@@ -2,7 +2,7 @@
 
 Start here. This page tells you where everything lives, what is built, what is not, and who is working on what. It is written for teammates and for Claude Code sessions.
 
-- **Rules and conventions:** [`CLAUDE.md`](../CLAUDE.md)
+- **Rules and conventions:** `CLAUDE.md` (since removed from the repo)
 - **Requirements, API table, schema plan:** [`DESIGN.md`](DESIGN.md) (FR-1 to FR-12, section 7.4 API, 7.5 database)
 - **Live task status:** the [project board](https://github.com/users/kymanirjarrett/projects/6). If this page and the board disagree, the board wins.
 
@@ -96,7 +96,7 @@ Flyway runs every migration on startup. Migration numbers are **reserved** and m
 | `Analysis` → `ClauseFinding` | one-to-many | Built |
 | `StandardClause` | standalone, compared by embedding | Planned (V7) |
 
-Embeddings are stored as JSON and compared with cosine similarity **in Java**, because MySQL Community can't do vector math ([ADR 0003](../docs/adr/0003-mysql-with-java-cosine-similarity.md)). PDFs are never stored, only their extracted text ([ADR 0005](../docs/adr/0005-extract-text-do-not-store-pdfs.md)).
+Embeddings are stored as JSON and compared with cosine similarity **in Java**, because MySQL Community can't do vector math ([ADR 0003](docs/adr/0003-mysql-with-java-cosine-similarity.md)). PDFs are never stored, only their extracted text ([ADR 0005](docs/adr/0005-extract-text-do-not-store-pdfs.md)).
 
 ## 4. REST API status
 

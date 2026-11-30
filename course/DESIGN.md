@@ -5,7 +5,7 @@
 Enterprise Application Development (IT4045C), University of Cincinnati, Fall 2026
 Version 1.1, October 1, 2026 (revised after instructor feedback: AI evaluation methodology, course code)
 
-> This document describes the planned high-level and low-level design. The final product may differ; changes will be recorded as Architecture Decision Records in [`docs/adr/`](../docs/adr/).
+> This document describes the planned high-level and low-level design. The final product may differ; changes will be recorded as Architecture Decision Records in [`docs/adr/`](docs/adr/).
 
 ## Contents
 
