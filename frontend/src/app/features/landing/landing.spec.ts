@@ -47,11 +47,13 @@ async function render(options: { reducedMotion?: boolean; signedIn?: boolean } =
   return fixture;
 }
 
-/** The word the slot shows: the track's step index points into the rendered word list. */
+/** The word the slot shows. */
 function activeWord(el: HTMLElement): string | undefined {
   const track = el.querySelector<HTMLElement>('.slot-track')!;
-  const index = Number(track.style.getPropertyValue('--i') || 0);
-  return track.children[index]?.textContent?.trim();
+  // Words are stacked in reverse (the track rolls down), so step i shows the child n - i from the top.
+  const step = Number(track.style.getPropertyValue('--i') || 0);
+  const last = Number(track.style.getPropertyValue('--n') || 0);
+  return track.children[last - step]?.textContent?.trim();
 }
 
 describe('Landing', () => {

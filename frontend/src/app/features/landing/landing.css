@@ -60,7 +60,7 @@
 /* The amber word rolls up like a slot: words stack in one column and the track steps one line at a time. */
 /* A clipped inline-block sits on its bottom edge, so it is lowered by the line's descent to share the text baseline. */
 .slot { display: inline-block; height: 1.2em; overflow: hidden; vertical-align: -0.26em; color: var(--color-amber); }
-.slot-track { display: flex; flex-direction: column; transform: translateY(calc(var(--i, 0) * -1.2em)); }
+.slot-track { display: flex; flex-direction: column; transform: translateY(calc((var(--n, 0) - var(--i, 0)) * -1.2em)); }
 .slot-track > span { height: 1.2em; line-height: 1.2em; white-space: nowrap; }
 :host(.motion) .slot-track { transition: transform 700ms var(--ease-out-expo); }
 :host(.motion) .slot-track.snap { transition: none; }

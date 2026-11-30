@@ -32,8 +32,12 @@ export class Landing {
   protected readonly leader = signal<{ d: string; length: number } | null>(null);
   /** Risk categories the hero headline rolls through ("Understand the fine print on ___."). */
   protected readonly words = ['liability', 'payment terms', 'IP rights', 'non-competes', 'termination'];
-  /** The slot ends on a copy of the first word, so each loop rolls forward and then jumps back unseen. */
-  protected readonly slotWords = [...this.words, this.words[0]];
+  /**
+   * The slot rolls downward: the words are stacked in reverse with the first word at the bottom, and each step moves
+   * the track down so the next word drops in from above. A copy of the first word sits at the top, so each loop rolls
+   * forward and then jumps back to the bottom unseen.
+   */
+  protected readonly slotWords = [this.words[0], ...[...this.words].reverse()];
   protected readonly facts = [
     { value: '8', label: 'risk categories' },
     { value: '104', label: 'standard clauses' },
