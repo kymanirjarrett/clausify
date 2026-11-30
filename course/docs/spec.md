@@ -76,6 +76,6 @@ Contracts average about four risky clauses each. No real client contracts are us
 
 - An evaluation harness (a JUnit test tagged `@Tag("eval")`, excluded from CI because it calls Groq and uses the free-tier quota) runs the real `GroqContractAnalyzer` over the test split.
 - Each contract is analyzed 3 times at low temperature; the report shows the mean and spread, because model output varies between runs.
-- Each run writes a report to [`docs/evaluation/`](evaluation/) with the date, model name, prompt version, and every metric with its interval. It is re-run after every prompt or model change, so results can be compared over time.
+- Each run writes a report to [`course/docs/evaluation/`](evaluation/) with the date, model name, prompt version, and every metric with its interval. It is re-run after every prompt or model change, so results can be compared over time.
 
 ---

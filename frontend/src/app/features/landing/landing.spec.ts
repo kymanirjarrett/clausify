@@ -10,6 +10,7 @@ const STEP = 2600;
 async function render(options: { reducedMotion?: boolean; signedIn?: boolean } = {}) {
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: !!options.reducedMotion, media: query }));
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+  vi.stubGlobal('IntersectionObserver', class { observe() {} unobserve() {} disconnect() {} });
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     imports: [Landing],
@@ -24,8 +25,11 @@ async function render(options: { reducedMotion?: boolean; signedIn?: boolean } =
   return fixture;
 }
 
+/** The word the slot shows: the track's step index points into the rendered word list. */
 function activeWord(el: HTMLElement): string | undefined {
-  return el.querySelector('.rotator .on')?.textContent?.trim();
+  const track = el.querySelector<HTMLElement>('.slot-track')!;
+  const index = Number(track.style.getPropertyValue('--i') || 0);
+  return track.children[index]?.textContent?.trim();
 }
 
 describe('Landing', () => {
@@ -37,17 +41,17 @@ describe('Landing', () => {
 
   it('rotates the headline word', async () => {
     const fixture = await render();
-    expect(activeWord(fixture.nativeElement)).toBe('liability');
+    expect(activeWord(fixture.nativeElement)).toBe('liability.');
     vi.advanceTimersByTime(STEP);
     await fixture.whenStable();
-    expect(activeWord(fixture.nativeElement)).toBe('payment');
+    expect(activeWord(fixture.nativeElement)).toBe('payment terms.');
   });
 
   it('stops after one pass and rests on the first word', async () => {
     const fixture = await render();
     vi.advanceTimersByTime(STEP * 5);
     await fixture.whenStable();
-    expect(activeWord(fixture.nativeElement)).toBe('liability');
+    expect(activeWord(fixture.nativeElement)).toBe('liability.');
     expect(vi.getTimerCount()).toBe(0);
   });
 
@@ -56,7 +60,7 @@ describe('Landing', () => {
     expect(vi.getTimerCount()).toBe(0);
     vi.advanceTimersByTime(STEP * 3);
     await fixture.whenStable();
-    expect(activeWord(fixture.nativeElement)).toBe('liability');
+    expect(activeWord(fixture.nativeElement)).toBe('liability.');
   });
 
   it('clears the timer when the page is left mid-pass', async () => {

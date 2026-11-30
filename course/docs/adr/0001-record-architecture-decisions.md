@@ -9,7 +9,7 @@ Clausify is being rebuilt from a Next.js + Supabase prototype into a Spring Boot
 
 ## Decision
 
-We record significant architecture decisions as ADRs in `docs/adr/`, using Michael Nygard's format (Title, Status, Context, Decision, Consequences). Records are append-only: a changed decision gets a new ADR that supersedes the old one.
+We record significant architecture decisions as ADRs in `course/docs/adr/`, using Michael Nygard's format (Title, Status, Context, Decision, Consequences). Records are append-only: a changed decision gets a new ADR that supersedes the old one.
 
 ## Consequences
 

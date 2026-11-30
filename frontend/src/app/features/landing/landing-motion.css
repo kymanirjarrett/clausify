@@ -1,0 +1,40 @@
+:host { display: block; }
+
+/* Sample cards play once when they scroll into view (.play is added by the component). Before that,
+   their parts wait in a starting pose. Without motion, everything is simply shown. */
+:host(.motion) .mock { opacity: 0; transform: translateY(28px); transition: opacity 600ms var(--ease-out-expo), transform 800ms var(--ease-out-expo); }
+:host(.motion) .mock.play { opacity: 1; transform: none; }
+
+/* Risk analysis: the dimension line rules across, the flag highlights, the leader draws, the callout lands. */
+:host(.motion) .mock .dimension-line { transform: scaleX(0.1); transform-origin: left; transition: transform 700ms 200ms var(--ease-out-expo); }
+:host(.motion) .mock.play .dimension-line { transform: none; }
+:host(.motion) .mock .flag { background-size: 0% 100%; background-repeat: no-repeat; transition: background-size 700ms 600ms var(--ease-out-expo), background-color 240ms var(--ease-out-expo); }
+:host(.motion) .mock.play .flag { background-size: 100% 100%; }
+:host(.motion) .mock .leader { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); transition: stroke-dashoffset 800ms 1100ms var(--ease-out-expo), stroke-width 200ms var(--ease-out-expo); }
+:host(.motion) .mock.play .leader { stroke-dashoffset: 0; }
+:host(.motion) .mock .callout { opacity: 0; translate: 0 12px; transition: opacity 500ms 1600ms var(--ease-out-expo), translate 700ms 1600ms var(--ease-out-expo), transform 260ms var(--ease-out-expo), box-shadow 260ms var(--ease-out-expo); }
+:host(.motion) .mock.play .callout { opacity: 1; translate: 0 0; }
+
+/* Compare: the matches arrive one after another. */
+:host(.motion) .mock .std { opacity: 0; translate: 0 10px; transition: opacity 400ms var(--ease-out-expo), translate 600ms var(--ease-out-expo); }
+:host(.motion) .mock.play .std { opacity: 1; translate: 0 0; }
+:host(.motion) .mock.play .std:nth-child(1) { transition-delay: 300ms; }
+:host(.motion) .mock.play .std:nth-child(2) { transition-delay: 650ms; }
+:host(.motion) .mock.play .std:nth-child(3) { transition-delay: 1000ms; }
+
+/* Version comparison: the old wording is struck through, then the new wording appears. */
+:host(.motion) .mock .diff-del { text-decoration: none; background-image: linear-gradient(currentColor, currentColor); background-size: 0% 1.5px; background-position: 0 55%; background-repeat: no-repeat; transition: background-size 600ms 500ms var(--ease-out-expo); }
+:host(.motion) .mock.play .diff-del { background-size: 100% 1.5px; }
+:host(.motion) .mock .diff-ins { opacity: 0; transition: opacity 500ms 1100ms var(--ease-out-expo); }
+:host(.motion) .mock.play .diff-ins { opacity: 1; }
+
+/* Report: a build bar fills, then the summary rows land. */
+.report-bar { height: 4px; border-radius: 999px; background: var(--color-blue-wash); overflow: hidden; }
+.report-bar span { display: block; height: 100%; background: var(--color-blue); }
+:host(.motion) .mock .report-bar span { width: 0; transition: width 1100ms 200ms var(--ease-out-expo); }
+:host(.motion) .mock.play .report-bar span { width: 100%; }
+:host(.motion) .mock .report-rows li { opacity: 0; transition: opacity 400ms var(--ease-out-expo); }
+:host(.motion) .mock.play .report-rows li { opacity: 1; }
+:host(.motion) .mock.play .report-rows li:nth-child(1) { transition-delay: 1200ms; }
+:host(.motion) .mock.play .report-rows li:nth-child(2) { transition-delay: 1400ms; }
+:host(.motion) .mock.play .report-rows li:nth-child(3) { transition-delay: 1600ms; }

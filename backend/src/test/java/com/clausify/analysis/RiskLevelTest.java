@@ -7,7 +7,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** The band edges from docs/spec.md, Risk scoring (#35). */
+/** The band edges from course/docs/spec.md, Risk scoring (#35). */
 class RiskLevelTest {
 
     @ParameterizedTest

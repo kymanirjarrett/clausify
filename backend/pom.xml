@@ -33,7 +33,7 @@
 		<springdoc.version>3.1.1</springdoc.version>
 		<pdfbox.version>3.0.8</pdfbox.version>
 		<java-diff-utils.version>4.18</java-diff-utils.version>
-		<!-- Tests that call the real Groq API never run in a normal build: "eval" (docs/spec.md, Evaluation) and any live
+		<!-- Tests that call the real Groq API never run in a normal build: "eval" (course/docs/spec.md, Evaluation) and any live
 		     "groq" test. Opt in with -Dsurefire.excludedGroups= -Dgroups=eval (or groq). -->
 		<surefire.excludedGroups>eval,groq</surefire.excludedGroups>
 		<!-- Spring AI 2.0.x is built against Spring Boot 4.1 (2.1 targets Boot 4.2). -->
@@ -203,8 +203,8 @@
 				<artifactId>maven-surefire-plugin</artifactId>
 				<configuration>
 					<argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
-					<!-- The AI evaluation calls Groq and spends quota, so it never runs in a normal build (docs/spec.md, Evaluation).
-					     Run it with -Dsurefire.excludedGroups= -Dgroups=eval; see docs/evaluation/README.md. -->
+					<!-- The AI evaluation calls Groq and spends quota, so it never runs in a normal build (course/docs/spec.md, Evaluation).
+					     Run it with -Dsurefire.excludedGroups= -Dgroups=eval; see course/docs/evaluation/README.md. -->
 					<excludedGroups>${surefire.excludedGroups}</excludedGroups>
 				</configuration>
 			</plugin>
