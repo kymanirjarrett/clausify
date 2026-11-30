@@ -24,7 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * docs/spec.md, Evaluation: runs the real GroqContractAnalyzer over a labeled split and writes a report to docs/evaluation/.
+ * course/docs/spec.md, Evaluation: runs the real GroqContractAnalyzer over a labeled split and writes a report to course/docs/evaluation/.
  * Tagged "eval" and excluded from the normal build, because it calls Groq and uses the free-tier quota.
  *
  * <pre>
@@ -67,7 +67,7 @@ class AiEvaluationTest {
                     List<EvaluationRunner.Run> results = EvaluationRunner.run(analyzer, cases, runs);
                     String report = EvaluationRunner.report(split, analyzer.modelName(), EvaluationRunner.promptVersion(),
                             cases, results);
-                    Path out = Path.of("..", "docs", "evaluation",
+                    Path out = Path.of("..", "course", "docs", "evaluation",
                             LocalDate.now() + "-" + split + "-" + analyzer.modelName().replaceAll("[^A-Za-z0-9.-]", "_") + ".md");
                     Files.writeString(out, report);
                     System.out.println("Evaluation report written to " + out.toAbsolutePath().normalize());

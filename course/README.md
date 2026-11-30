@@ -1,17 +1,20 @@
 # Course materials
 
-Files that exist only for the semester's group project and team workflow. None of the app's code depends on them, so this folder can be deleted once grading is finished.
+Project documentation and files from the semester's group project. The app's runtime code does not depend on them.
 
 | Path | What it is |
 |---|---|
-| `DESIGN.md` | Submitted design document: requirements FR-1 to FR-12, diagrams, API table, schema plan, risk formula, AI contract, evaluation method |
+| `DESIGN.md` | Submitted design document: requirements FR-1 to FR-12, diagrams, API table, schema plan |
 | `design/` | Wireframes and mockups referenced by the design document |
 | `DEMO.md` | Five-minute presentation script |
 | `CODEBASE.md` | Onboarding guide for teammates |
+| `docs/spec.md` | Risk scoring, the AI JSON contract, and the evaluation method, cited by code comments |
+| `docs/adr/` | Architecture decision records, including superseded ADR 0004 |
+| `docs/evaluation/` | AI evaluation guide and labeling guide; evaluation reports are written here |
+| `frontend/` | The frontend's product context (`PRODUCT.md`) and visual system (`DESIGN.md`) |
 | `github/` | The team's PR template (inactive here; GitHub only reads it from `.github/`) |
-| `adr/0004-*.md` | Superseded decision (Aiven MySQL, replaced by ADR 0011) |
 
-The sections the code relies on (risk scoring, the AI JSON contract, the evaluation method) are copied to `docs/spec.md`, so nothing outside this folder depends on it. Before deleting it, update the two pointers in CLAUDE.md.
+Code comments cite `docs/spec.md` and the AI evaluation test writes its reports to `docs/evaluation/`. Before deleting this folder, keep or relocate those two, or update the references.
 
 ## Deleted submission tags
 

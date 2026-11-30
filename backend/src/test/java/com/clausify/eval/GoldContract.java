@@ -6,7 +6,7 @@ import com.clausify.analysis.RiskLevel;
 import java.util.List;
 
 /**
- * One labeled evaluation contract (docs/evaluation/labeling-guide.md). {@code labelerA} and {@code labelerB} are
+ * One labeled evaluation contract (course/docs/evaluation/labeling-guide.md). {@code labelerA} and {@code labelerB} are
  * the independent first passes, used only for Cohen's kappa; {@code gold} is the reconciled answer key.
  */
 public record GoldContract(String id, String source, String sourceRef, List<Label> labelerA, List<Label> labelerB,
