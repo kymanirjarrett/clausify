@@ -42,7 +42,7 @@ class PasswordResetIntegrationTest {
 
     private static final String OLD_PASSWORD = "Old-passw0rd";
     private static final String NEW_PASSWORD = "N3w-passw0rd";
-    private static final Pattern LINK = Pattern.compile("http://localhost:4200/reset-password\\?token=([A-Za-z0-9_-]+)");
+    private static final Pattern LINK = Pattern.compile("http://localhost:4200/reset-password#token=([A-Za-z0-9_-]+)");
 
     @Autowired
     private MockMvc mockMvc;
@@ -92,13 +92,32 @@ class PasswordResetIntegrationTest {
                 .andExpect(jsonPath("$.detail").value(PasswordResetService.INVALID_LINK));
     }
 
+    /** Someone requesting links for your address cannot invalidate yours; using any one revokes the rest. */
     @Test
-    void aNewerLinkReplacesTheOlderOne() throws Exception {
+    void earlierLinksStayValidUntilOneIsUsed() throws Exception {
         String first = requestLink();
         String second = requestLink();
 
-        reset(first, NEW_PASSWORD).andExpect(status().isBadRequest());
-        reset(second, NEW_PASSWORD).andExpect(status().isNoContent());
+        reset(first, NEW_PASSWORD).andExpect(status().isNoContent());
+        reset(second, "An0ther-password").andExpect(status().isBadRequest());
+    }
+
+    /** Two requests racing with one link: exactly one succeeds. */
+    @Test
+    void aLinkCannotBeUsedTwiceConcurrently() throws Exception {
+        String token = requestLink();
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        try {
+            java.util.concurrent.Callable<Integer> attempt = () -> reset(token, NEW_PASSWORD).andReturn().getResponse().getStatus();
+            var results = pool.invokeAll(java.util.List.of(attempt, attempt));
+            java.util.List<Integer> statuses = new java.util.ArrayList<>();
+            for (var result : results) {
+                statuses.add(result.get());
+            }
+            assertThat(statuses).containsExactlyInAnyOrder(204, 400);
+        } finally {
+            pool.shutdownNow();
+        }
     }
 
     @Test

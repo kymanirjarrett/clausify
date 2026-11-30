@@ -1,6 +1,7 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { Location } from '@angular/common';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -15,7 +16,7 @@ function setUp(auth: Partial<AuthService>, token: string | null = null) {
       provideZonelessChangeDetection(),
       provideRouter([]),
       { provide: AuthService, useValue: auth },
-      { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(token ? { token } : {}) } } },
+      { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}), fragment: token ? `token=${token}` : null } } },
     ],
   });
 }
@@ -68,10 +69,10 @@ describe('ResetPassword', () => {
 
   it('removes the token from the address bar', async () => {
     setUp({}, 'abc123');
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const replaceState = vi.spyOn(TestBed.inject(Location), 'replaceState');
     TestBed.createComponent(ResetPassword);
 
-    expect(navigate).toHaveBeenCalledWith([], { queryParams: {}, replaceUrl: true });
+    expect(replaceState).toHaveBeenCalledWith('/reset-password');
   });
 
   it('sends the token with a valid new password and shows the API error for a used link', async () => {
@@ -79,7 +80,7 @@ describe('ResetPassword', () => {
       status: 400, error: { status: 400, title: 'Bad Request', detail: 'This reset link is invalid or has expired. Request a new one.' },
     })));
     setUp({ resetPassword }, 'abc123');
-    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    vi.spyOn(TestBed.inject(Location), 'replaceState').mockImplementation(() => undefined);
     const fixture = TestBed.createComponent(ResetPassword);
     await fixture.whenStable();
     type(fixture.nativeElement, '#password', 'N3w-password');
@@ -93,7 +94,7 @@ describe('ResetPassword', () => {
   it('keeps the sign-up password rules', async () => {
     const resetPassword = vi.fn(() => of(undefined));
     setUp({ resetPassword }, 'abc123');
-    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    vi.spyOn(TestBed.inject(Location), 'replaceState').mockImplementation(() => undefined);
     const fixture = TestBed.createComponent(ResetPassword);
     await fixture.whenStable();
     type(fixture.nativeElement, '#password', 'short');

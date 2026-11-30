@@ -12,11 +12,18 @@ import java.time.Duration;
 @ConfigurationProperties("clausify.password-reset")
 public record PasswordResetProperties(String appUrl, Duration tokenTtl, String mailFrom) {
 
-    /** A missing APP_URL would email broken links, so the API refuses to start without a real origin. */
+    /**
+     * A missing APP_URL or MAIL_FROM would email broken links or fail every send, so the API refuses to start without
+     * them. Unset placeholders arrive as literal "${...}" text. Links must use https, except on localhost.
+     */
     public PasswordResetProperties {
-        if (appUrl == null || !appUrl.matches("https?://[^\\s$]+") || appUrl.endsWith("/")) {
+        boolean local = appUrl != null && appUrl.matches("http://(localhost|127\\.0\\.0\\.1)(:\\d+)?");
+        if (appUrl == null || !(local || appUrl.matches("https://[^\\s$/]+(:\\d+)?"))) {
             throw new IllegalArgumentException(
-                    "clausify.password-reset.app-url must be the web app origin, like https://example.com (no trailing slash).");
+                    "clausify.password-reset.app-url must be the web app's https origin, like https://example.com (no trailing slash).");
+        }
+        if (mailFrom == null || mailFrom.isBlank() || mailFrom.contains("${")) {
+            throw new IllegalArgumentException("clausify.password-reset.mail-from must be set (MAIL_FROM).");
         }
         if (tokenTtl == null || tokenTtl.isNegative() || tokenTtl.isZero()) {
             throw new IllegalArgumentException("clausify.password-reset.token-ttl must be positive.");

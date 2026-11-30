@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { Location } from '@angular/common';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { toApiError } from '../../core/problem';
 import { STILL_STARTING, isStarting } from '../../core/server-status';
@@ -58,8 +59,11 @@ import { PASSWORD_PATTERN } from './signup';
 })
 export class ResetPassword {
   private readonly auth = inject(AuthService);
-  /** Read once, then removed from the address bar so it is not kept in history or sent as a referrer. */
-  protected readonly token = inject(ActivatedRoute).snapshot.queryParamMap.get('token');
+  /**
+   * The emailed link carries the token in the fragment (#token=...), which browsers never send to a server, so it
+   * stays out of request logs. It is read once, then removed from the address bar so it is not kept in history.
+   */
+  protected readonly token = new URLSearchParams(inject(ActivatedRoute).snapshot.fragment ?? '').get('token');
   protected readonly form = inject(NonNullableFormBuilder).group({
     password: ['', [Validators.required, Validators.pattern(PASSWORD_PATTERN)]],
   });
@@ -70,7 +74,7 @@ export class ResetPassword {
 
   constructor() {
     if (this.token) {
-      void inject(Router).navigate([], { queryParams: {}, replaceUrl: true });
+      inject(Location).replaceState('/reset-password');
     }
   }
 

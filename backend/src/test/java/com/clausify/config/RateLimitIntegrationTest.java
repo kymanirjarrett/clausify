@@ -37,8 +37,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "clausify.rate-limit.login-failures-per-email.period=1h",
         "clausify.rate-limit.analysis.capacity=2",
         "clausify.rate-limit.analysis.period=1h",
-        "clausify.rate-limit.password-reset.capacity=2",
-        "clausify.rate-limit.password-reset.period=1h"})
+        "clausify.rate-limit.forgot-password.capacity=2",
+        "clausify.rate-limit.forgot-password.period=1h",
+        "clausify.rate-limit.reset-password.capacity=1",
+        "clausify.rate-limit.reset-password.period=1h"})
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 class RateLimitIntegrationTest {
@@ -131,18 +133,23 @@ class RateLimitIntegrationTest {
         upload(bob).andExpect(status().is(not(429)));
     }
 
-    /** Forgot and reset share one per-IP budget, so neither can be used to guess tokens or spray emails. */
+    /** Each endpoint has its own per-IP budget: asking for links never uses up the attempts to set a password. */
     @Test
-    void passwordResetRequestsAreLimitedPerIp() throws Exception {
+    void forgotAndResetAreLimitedPerIpSeparately() throws Exception {
         String ip = uniqueIp();
         forgot(ip, "nobody-a@example.com").andExpect(status().isAccepted());
-        mockMvc.perform(post("/api/auth/reset-password")
-                        .with(request -> { request.setRemoteAddr(ip); return request; })
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"token\":\"guess\",\"password\":\"N3w-password\"}"))
-                .andExpect(status().isBadRequest());
+        forgot(ip, "nobody-b@example.com").andExpect(status().isAccepted());
+        forgot(ip, "nobody-c@example.com").andExpect(status().isTooManyRequests());
 
-        forgot(ip, "nobody-b@example.com").andExpect(status().isTooManyRequests());
+        reset(ip).andExpect(status().isBadRequest());
+        reset(ip).andExpect(status().isTooManyRequests());
+    }
+
+    private ResultActions reset(String ip) throws Exception {
+        return mockMvc.perform(post("/api/auth/reset-password")
+                .with(request -> { request.setRemoteAddr(ip); return request; })
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"token\":\"guess\",\"password\":\"N3w-password\"}"));
     }
 
     /** Past the per-address cap the answer is still 202, so the limit never reveals whether an account exists. */
