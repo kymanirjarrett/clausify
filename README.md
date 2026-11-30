@@ -2,9 +2,7 @@
 
 [![CI](https://github.com/kymanirjarrett/clausify/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kymanirjarrett/clausify/actions/workflows/ci.yml)
 
-AI contract analysis for freelancers: upload a contract PDF and get a risk score, the clauses worth worrying about, and fairer wording to ask for.
-
-**Live:** https://clausifysolutions.vercel.app (the free API sleeps when idle, so the first request after a quiet period can take up to two minutes)
+> AI contract analysis for freelancers: upload a contract PDF and get a risk score, the clauses worth worrying about, and fairer wording to ask for. The free API sleeps when idle, so the first request after a quiet period can take up to two minutes.
 
 ## Features
 

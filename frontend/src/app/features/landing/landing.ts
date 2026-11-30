@@ -29,8 +29,20 @@ export class Landing {
 
   /** The leader line from the flagged phrase to its revision, measured from the live layout. */
   protected readonly leader = signal<{ d: string; length: number } | null>(null);
-  /** Risk categories the hero headline cycles through ("Spot unfair ___ terms"). */
-  protected readonly words = ['liability', 'payment', 'IP', 'non-compete', 'termination'];
+  /** Risk categories the hero headline rolls through ("Understand the fine print on ___."). */
+  protected readonly words = ['liability', 'payment terms', 'IP rights', 'non-competes', 'termination'];
+  protected readonly facts = [
+    { value: '8', label: 'risk categories' },
+    { value: '104', label: 'standard clauses' },
+    { value: '0', label: 'PDFs stored' },
+    { value: 'Free', label: 'to use' },
+    { value: '0–100', label: 'risk score' },
+    { value: '1', label: 'suggested revision per finding' },
+    { value: '10 MB', label: 'PDF limit' },
+    { value: 'PDF', label: 'report download' },
+  ];
+  /** True once the content sheet slides under the nav, which then switches to its light tone. */
+  protected readonly navLight = signal(false);
   protected readonly wordIndex = signal(0);
   protected readonly linked = signal(false);
 
