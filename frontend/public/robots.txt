@@ -1,0 +1,8 @@
+# Search engines and AI assistants are welcome to read the public pages.
+User-agent: *
+Allow: /
+Disallow: /app
+Disallow: /reset-password
+Disallow: /api/
+
+Sitemap: https://clausifysolutions.vercel.app/sitemap.xml
