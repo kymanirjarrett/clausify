@@ -48,6 +48,8 @@ export class Landing {
   protected readonly navLight = signal(false);
   protected readonly wordIndex = signal(0);
   protected readonly linked = signal(false);
+  /** The facts marquee can be paused from the keyboard or by touch, not only by hovering (WCAG 2.2.2). */
+  protected readonly marqueePaused = signal(false);
 
   protected readonly categories: Category[] = [
     { name: 'Payment terms', checks: 'When and how you are paid, late fees, and how invoices may be disputed.' },
@@ -61,51 +63,56 @@ export class Landing {
   ];
 
   constructor() {
-    const destroyRef = inject(DestroyRef);
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    // Every listener, observer, timer, and frame below is released here, registered before anything can run.
+    const cleanups: (() => void)[] = [];
+    inject(DestroyRef).onDestroy(() => cleanups.forEach(release => release()));
     // Section links land below the fixed nav. The scroller is app-wide, so the offset is reset on leaving.
     const scroller = inject(ViewportScroller);
     scroller.setOffset([0, 96]);
-    destroyRef.onDestroy(() => scroller.setOffset([0, 0]));
+    cleanups.push(() => scroller.setOffset([0, 0]));
+
     afterNextRender(() => {
       // People who ask for reduced motion get the finished page: no roll, no marquee, no card animations.
-      const moving = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (moving) {
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
         host.classList.add('motion');
         // One pass through the words, ending on the first again: no endless motion beside the copy.
         const timer = setInterval(() => {
           this.wordIndex.update(i => i + 1);
           if (this.wordIndex() === this.words.length) clearInterval(timer);
         }, 2600);
-        destroyRef.onDestroy(() => clearInterval(timer));
+        cleanups.push(() => clearInterval(timer));
 
-        // Each sample card plays once, when 30% of it is on screen.
+        // Each sample card plays once, when part of it is on screen.
+        const frames = new Set<number>();
+        cleanups.push(() => frames.forEach(cancelAnimationFrame));
         const cards = new IntersectionObserver((entries) => {
           for (const entry of entries.filter(e => e.isIntersecting)) {
             const card = entry.target as HTMLElement;
             card.classList.add('play');
-            card.querySelectorAll<HTMLElement>('[data-count]').forEach(countUp);
+            card.querySelectorAll<HTMLElement>('[data-count]').forEach(el => countUp(el, frames));
             cards.unobserve(card);
           }
-        }, { threshold: 0.3 });
+        }, { threshold: 0.15 });
         host.querySelectorAll('.mock').forEach(card => cards.observe(card));
-        destroyRef.onDestroy(() => cards.disconnect());
+        cleanups.push(() => cards.disconnect());
       }
 
-      // The nav turns light once the content sheet slides up underneath it.
-      const sheet = host.querySelector('.sheet-over');
-      if (sheet) {
-        const tone = () => this.navLight.set(sheet.getBoundingClientRect().top <= 72);
-        tone();
-        addEventListener('scroll', tone, { passive: true });
-        destroyRef.onDestroy(() => removeEventListener('scroll', tone));
+      // The nav turns light once the sheet's top edge (marked by a 1px sentinel) passes under it.
+      const sentinel = host.querySelector('.sheet-sentinel');
+      if (sentinel) {
+        const tone = new IntersectionObserver(([entry]) => this.navLight.set(entry.boundingClientRect.top <= 72),
+            { threshold: [0, 1], rootMargin: '-72px 0px 0px 0px' });
+        tone.observe(sentinel);
+        cleanups.push(() => tone.disconnect());
       }
+
       const measure = () => this.measureLeader();
       measure();
       const observer = new ResizeObserver(measure);
       observer.observe(this.plate().nativeElement);
       observer.observe(this.quote().nativeElement);
-      destroyRef.onDestroy(() => observer.disconnect());
+      cleanups.push(() => observer.disconnect());
     });
   }
 
@@ -151,7 +158,7 @@ export function pathLength(d: string): number {
 }
 
 /** Counts an element's number from data-from (default 0) up or down to data-count, after data-delay ms. */
-function countUp(el: HTMLElement): void {
+function countUp(el: HTMLElement, frames: Set<number>): void {
   const to = Number(el.dataset['count']);
   const from = Number(el.dataset['from'] ?? 0);
   const delay = Number(el.dataset['delay'] ?? 0);
@@ -162,7 +169,14 @@ function countUp(el: HTMLElement): void {
     const t = Math.min(Math.max((now - start) / duration, 0), 1);
     const eased = 1 - Math.pow(2, -10 * t); // ease-out-expo
     el.textContent = String(Math.round(from + (to - from) * (t === 1 ? 1 : eased)));
-    if (t < 1) requestAnimationFrame(step);
+    if (t < 1) schedule();
   };
-  requestAnimationFrame(step);
+  const schedule = () => {
+    const id = requestAnimationFrame((now) => {
+      frames.delete(id);
+      step(now);
+    });
+    frames.add(id);
+  };
+  schedule();
 }

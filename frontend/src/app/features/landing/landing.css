@@ -64,17 +64,7 @@
 .slot-track > span { height: 1.2em; line-height: 1.2em; white-space: nowrap; }
 :host(.motion) .slot-track { transition: transform 700ms var(--ease-out-expo); }
 
-/* Facts scroll right to left without a seam: two identical sets, moved by half the track. Hover pauses it. */
-.marquee {
-  overflow: hidden; color: rgb(255 255 255 / 0.78); font-size: 0.9375rem;
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
-.marquee-track { display: flex; width: max-content; }
-.marquee-set { display: flex; gap: 3.5rem; padding-right: 3.5rem; }
-.marquee-set li { white-space: nowrap; }
-.marquee strong { display: block; color: #fff; font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; }
-:host(.motion) .marquee-track { animation: marquee 40s linear infinite; }
-.marquee:hover .marquee-track { animation-play-state: paused; }
+.sheet-sentinel { position: absolute; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 
 /* The light sheet that slides up over the hero. */
