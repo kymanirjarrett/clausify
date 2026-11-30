@@ -60,8 +60,11 @@ describe('ResetPassword', () => {
 
   it('explains an incomplete link instead of showing the form', async () => {
     setUp({});
+    const replaceState = vi.spyOn(TestBed.inject(Location), 'replaceState');
     const fixture = TestBed.createComponent(ResetPassword);
     await fixture.whenStable();
+
+    expect(replaceState).not.toHaveBeenCalled();
 
     expect(fixture.nativeElement.querySelector('form')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain('This reset link is incomplete');
