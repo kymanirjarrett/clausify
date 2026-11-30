@@ -48,7 +48,7 @@
         </div>
       </div>
 
-      <div class="marquee mt-16 border-t border-white/20 pt-6" [class.paused]="marqueePaused()">
+      <div class="marquee mt-16 border-t border-white/20 pt-6">
         <div class="marquee-window"><div class="marquee-track">
           @for (set of [0, 1]; track set) {
             <ul class="marquee-set" [attr.aria-label]="set === 0 ? 'At a glance' : null" [attr.aria-hidden]="set === 1 ? 'true' : null">
@@ -58,8 +58,6 @@
             </ul>
           }
         </div></div>
-        <button type="button" class="marquee-toggle" (click)="marqueePaused.set(!marqueePaused())"
-                [attr.aria-pressed]="marqueePaused()">{{ marqueePaused() ? 'Play' : 'Pause' }}</button>
       </div>
     </div>
   </section>

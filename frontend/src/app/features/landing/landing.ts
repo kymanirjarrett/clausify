@@ -48,8 +48,6 @@ export class Landing {
   protected readonly navLight = signal(false);
   protected readonly wordIndex = signal(0);
   protected readonly linked = signal(false);
-  /** The facts marquee can be paused from the keyboard or by touch, not only by hovering (WCAG 2.2.2). */
-  protected readonly marqueePaused = signal(false);
 
   protected readonly categories: Category[] = [
     { name: 'Payment terms', checks: 'When and how you are paid, late fees, and how invoices may be disputed.' },
