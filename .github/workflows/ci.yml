@@ -79,6 +79,9 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+          # Only the backend job saves the Maven cache: this job skips tests, so the cache it would save lacks the
+          # test-runner plugins and backend would download them from Maven Central on every run.
+          cache-read-only: true
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
