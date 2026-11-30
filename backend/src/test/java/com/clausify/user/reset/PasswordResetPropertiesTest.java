@@ -44,9 +44,15 @@ class PasswordResetPropertiesTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
-    @Test
-    void rejectsANonPositiveLifetime() {
-        assertThatThrownBy(() -> new PasswordResetProperties("https://example.com", Duration.ZERO, "x"))
+    @ParameterizedTest
+    @NullSource
+    @org.junit.jupiter.params.provider.MethodSource("nonPositiveLifetimes")
+    void rejectsANonPositiveLifetime(Duration ttl) {
+        assertThatThrownBy(() -> new PasswordResetProperties("https://example.com", ttl, "x"))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    static java.util.stream.Stream<Duration> nonPositiveLifetimes() {
+        return java.util.stream.Stream.of(Duration.ZERO, Duration.ofMinutes(-1));
     }
 }

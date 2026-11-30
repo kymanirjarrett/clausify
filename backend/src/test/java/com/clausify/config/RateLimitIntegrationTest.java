@@ -4,6 +4,7 @@ import com.clausify.TestcontainersConfiguration;
 import com.clausify.user.JwtService;
 import com.clausify.user.User;
 import com.clausify.user.UserRepository;
+import com.clausify.user.reset.EmailSender;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -13,12 +14,17 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.not;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.after;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -40,7 +46,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "clausify.rate-limit.forgot-password.capacity=2",
         "clausify.rate-limit.forgot-password.period=1h",
         "clausify.rate-limit.reset-password.capacity=1",
-        "clausify.rate-limit.reset-password.period=1h"})
+        "clausify.rate-limit.reset-password.period=1h",
+        "clausify.rate-limit.reset-emails-per-address.capacity=2",
+        "clausify.rate-limit.reset-emails-per-address.period=1h"})
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 class RateLimitIntegrationTest {
@@ -52,6 +60,9 @@ class RateLimitIntegrationTest {
 
     @Autowired
     private UserRepository users;
+
+    @MockitoSpyBean
+    private EmailSender emailSender;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -159,6 +170,8 @@ class RateLimitIntegrationTest {
         for (int i = 0; i < 4; i++) {
             forgot(uniqueIp(), email).andExpect(status().isAccepted());
         }
+        // Capacity 2: the inbox gets two emails, however many requests arrive.
+        verify(emailSender, after(1000).times(2)).send(eq(email), anyString(), anyString());
     }
 
     private ResultActions forgot(String ip, String email) throws Exception {

@@ -153,6 +153,32 @@ class PasswordResetIntegrationTest {
         reset(token, NEW_PASSWORD).andExpect(status().isNoContent());
     }
 
+    /** A reset revokes only that user's links and sessions. */
+    @Test
+    void aResetLeavesOtherUsersLinksAndSessionsWorking() throws Exception {
+        String other = "reset-other-" + UUID.randomUUID() + "@example.com";
+        users.save(User.builder().name("Other").email(other).password(passwordEncoder.encode(OLD_PASSWORD)).build());
+        String otherSession = loginTokenFor(other, OLD_PASSWORD);
+        String otherLink = requestLinkFor(other);
+
+        reset(requestLink(), NEW_PASSWORD).andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/auth/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + otherSession))
+                .andExpect(status().isOk());
+        reset(otherLink, NEW_PASSWORD).andExpect(status().isNoContent());
+    }
+
+    /** Known and unknown addresses get byte-for-byte the same response. */
+    @Test
+    void knownAndUnknownEmailsGetIdenticalResponses() throws Exception {
+        var known = forgot(email).andReturn().getResponse();
+        var unknown = forgot("nobody-" + UUID.randomUUID() + "@example.com").andReturn().getResponse();
+
+        assertThat(unknown.getStatus()).isEqualTo(known.getStatus()).isEqualTo(202);
+        assertThat(unknown.getContentAsString()).isEqualTo(known.getContentAsString()).isEmpty();
+        assertThat(unknown.getHeaderNames()).containsExactlyInAnyOrderElementsOf(known.getHeaderNames());
+    }
+
     @Test
     void aMadeUpTokenIsRejected() throws Exception {
         reset("not-a-real-token", NEW_PASSWORD).andExpect(status().isBadRequest());
@@ -160,10 +186,14 @@ class PasswordResetIntegrationTest {
 
     /** Asks for a link and returns the token from the email the (spied) sender received. */
     private String requestLink() throws Exception {
+        return requestLinkFor(email);
+    }
+
+    private String requestLinkFor(String address) throws Exception {
         org.mockito.Mockito.clearInvocations(emailSender);
-        forgot(email.toUpperCase()).andExpect(status().isAccepted());
+        forgot(address.toUpperCase()).andExpect(status().isAccepted());
         ArgumentCaptor<String> body = ArgumentCaptor.forClass(String.class);
-        verify(emailSender, timeout(5000)).send(eq(email), anyString(), body.capture());
+        verify(emailSender, timeout(5000)).send(eq(address), anyString(), body.capture());
         Matcher matcher = LINK.matcher(body.getValue());
         assertThat(matcher.find()).as("the email contains a reset link").isTrue();
         return matcher.group(1);
@@ -182,6 +212,13 @@ class PasswordResetIntegrationTest {
     private ResultActions login(String password) throws Exception {
         return mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}"));
+    }
+
+    private String loginTokenFor(String address, String password) throws Exception {
+        String body = mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"" + address + "\",\"password\":\"" + password + "\"}"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        return body.replaceAll(".*\"token\"\\s*:\\s*\"([^\"]+)\".*", "$1");
     }
 
     private String loginToken(String password) throws Exception {
