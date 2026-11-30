@@ -66,7 +66,6 @@
 :host(.motion) .slot-track.snap { transition: none; }
 
 .sheet-sentinel { position: absolute; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none; }
-@keyframes marquee { to { transform: translateX(-50%); } }
 
 /* The light sheet that slides up over the hero. */
 .sheet-over {
