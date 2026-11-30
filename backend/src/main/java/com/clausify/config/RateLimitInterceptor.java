@@ -38,6 +38,9 @@ public class RateLimitInterceptor implements HandlerInterceptor {
             rateLimiter.acquire("login-ip:" + request.getRemoteAddr(), limits.login());
         } else if (path.equals("/api/auth/register")) {
             rateLimiter.acquire("register-ip:" + request.getRemoteAddr(), limits.register());
+        } else if (path.equals("/api/auth/forgot-password") || path.equals("/api/auth/reset-password")) {
+            // One budget for both: stops guessing reset tokens and spraying reset emails from one address.
+            rateLimiter.acquire("reset-ip:" + request.getRemoteAddr(), limits.passwordReset());
         } else if (path.startsWith("/api/contracts")) {
             // Upload and retry both start an AI analysis, so they share one per-user budget.
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

@@ -106,7 +106,7 @@ class RateLimiterTest {
     }
 
     private static RateLimitProperties properties(boolean enabled) {
-        return new RateLimitProperties(enabled, THREE_PER_MINUTE, THREE_PER_MINUTE, THREE_PER_MINUTE, THREE_PER_MINUTE);
+        return new RateLimitProperties(enabled, THREE_PER_MINUTE, THREE_PER_MINUTE, THREE_PER_MINUTE, THREE_PER_MINUTE, THREE_PER_MINUTE);
     }
 
     private static final class MutableClock extends Clock {

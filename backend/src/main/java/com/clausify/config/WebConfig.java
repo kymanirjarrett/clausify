@@ -27,6 +27,7 @@ public class WebConfig implements WebMvcConfigurer {
             return;
         }
         registry.addInterceptor(new RateLimitInterceptor(limiter, properties))
-                .addPathPatterns("/api/auth/login", "/api/auth/register", "/api/contracts", "/api/contracts/*/retry");
+                .addPathPatterns("/api/auth/login", "/api/auth/register", "/api/auth/forgot-password", "/api/auth/reset-password",
+                        "/api/contracts", "/api/contracts/*/retry");
     }
 }

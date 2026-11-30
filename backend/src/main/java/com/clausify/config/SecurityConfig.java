@@ -25,7 +25,8 @@ import java.util.List;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    private static final String[] PUBLIC_AUTH = {"/api/auth/register", "/api/auth/login"};
+    private static final String[] PUBLIC_AUTH = {"/api/auth/register", "/api/auth/login",
+            "/api/auth/forgot-password", "/api/auth/reset-password"};
     private static final String[] API_DOCS = {"/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**"};
 
     @Bean

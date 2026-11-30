@@ -52,6 +52,16 @@ export class AuthService {
     return this.http.post<AuthResponse>('/api/auth/login', request).pipe(tap((r) => this.signIn(r)));
   }
 
+  /** Emails a reset link if the address has an account. The API answers the same either way. */
+  forgotPassword(email: string): Observable<void> {
+    return this.http.post<void>('/api/auth/forgot-password', { email });
+  }
+
+  /** Sets a new password from an emailed link. Every existing session, including this one, ends. */
+  resetPassword(token: string, password: string): Observable<void> {
+    return this.http.post<void>('/api/auth/reset-password', { token, password }).pipe(tap(() => this.signOut('reset')));
+  }
+
   /**
    * Called once at startup, without blocking it: confirms a stored token still works and loads the user.
    * A sleeping API (Render's cold start) is waited for, not treated as a bad token; only a 401 (handled by
@@ -75,7 +85,7 @@ export class AuthService {
     }
   }
 
-  signOut(reason?: 'expired'): void {
+  signOut(reason?: 'expired' | 'reset'): void {
     this.clear();
     void this.router.navigate(['/login'], reason ? { queryParams: { reason } } : {});
   }

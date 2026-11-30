@@ -10,6 +10,7 @@
 - **Compare to standard:** the closest clauses from a 104-clause library, marked favorable or unfavorable.
 - **Compare versions:** a sentence and word diff of a revised contract, with the change in risk.
 - **PDF report** of any analysis, and an account page with your history.
+- **Password reset by email:** single-use links that expire in 30 minutes; a reset signs out every existing session.
 - **Private by design:** PDFs are never stored, only their extracted text, and every record is visible only to its owner.
 
 ## Tech stack

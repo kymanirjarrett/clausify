@@ -42,7 +42,7 @@ class AuthServiceTest {
     private RateLimiter rateLimiter;
 
     private static final RateLimitProperties.Limit ANY = new RateLimitProperties.Limit(10, Duration.ofMinutes(1));
-    private static final RateLimitProperties LIMITS = new RateLimitProperties(true, ANY, ANY, ANY, ANY);
+    private static final RateLimitProperties LIMITS = new RateLimitProperties(true, ANY, ANY, ANY, ANY, ANY);
 
     private AuthService authService;
 

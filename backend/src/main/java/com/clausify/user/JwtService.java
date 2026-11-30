@@ -17,6 +17,8 @@ public class JwtService {
 
     public static final String ISSUER = "clausify";
     static final String EMAIL_CLAIM = "email";
+    /** Password version: when the password last changed, in epoch milliseconds (0 if never). See PasswordChangeValidator. */
+    public static final String PASSWORD_VERSION_CLAIM = "pwv";
 
     private final JwtEncoder encoder;
     private final JwtProperties properties;
@@ -35,10 +37,15 @@ public class JwtService {
                 .issuer(ISSUER)
                 .subject(String.valueOf(user.getId()))
                 .claim(EMAIL_CLAIM, user.getEmail())
+                .claim(PASSWORD_VERSION_CLAIM, passwordVersion(user.getPasswordChangedAt()))
                 .issuedAt(now)
                 .expiresAt(now.plus(properties.expiry()))
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+    }
+
+    public static long passwordVersion(Instant passwordChangedAt) {
+        return passwordChangedAt == null ? 0 : passwordChangedAt.toEpochMilli();
     }
 }

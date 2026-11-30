@@ -14,6 +14,10 @@ clausify:
     # Off for development and tests, which register and log in many times from one address.
     # RateLimitIntegrationTest turns it back on with small limits.
     enabled: false
+  password-reset:
+    # Reset links point at the Angular dev server; LoggingEmailSender prints them instead of sending.
+    app-url: http://localhost:4200
+    mail-from: Clausify <no-reply@localhost>
   cors:
     # Angular dev server.
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}

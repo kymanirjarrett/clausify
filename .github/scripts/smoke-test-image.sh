@@ -43,6 +43,8 @@ docker run -d --name "$API" --network "$NET" -p "$PORT:8080" \
   -e GROQ_API_KEY=smoke-test-not-a-real-key \
   -e JWT_SECRET="$(head -c 48 /dev/urandom | base64)" \
   -e CORS_ALLOWED_ORIGINS=http://localhost \
+  -e APP_URL=http://localhost -e MAIL_FROM="Clausify <smoke@example.com>" \
+  -e MAIL_USERNAME=smoke-test@smtp-brevo.com -e MAIL_PASSWORD=smoke-test-not-a-real-key \
   "$IMAGE" >/dev/null
 
 echo "Waiting for the API to report UP (deadline 240 s)..."
