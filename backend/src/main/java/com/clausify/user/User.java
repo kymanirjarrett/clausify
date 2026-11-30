@@ -51,6 +51,10 @@ public class User {
     @ToString.Exclude
     private String password;
 
+    /** When the password last changed (V8). Access tokens issued before it are rejected. */
+    @Column(name = "password_changed_at")
+    private Instant passwordChangedAt;
+
     // Set by the database default (V4); Hibernate reads it back after insert.
     @Generated
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)

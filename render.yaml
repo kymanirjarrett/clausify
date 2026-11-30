@@ -38,3 +38,12 @@ services:
         sync: false
       - key: GROQ_MODEL
         value: openai/gpt-oss-120b
+      # Password reset email (#147): reset links point here, sent through Brevo's SMTP relay.
+      - key: APP_URL
+        value: https://clausifysolutions.vercel.app
+      - key: MAIL_FROM
+        sync: false
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false

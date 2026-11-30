@@ -59,6 +59,11 @@ clausify:
     analysis:                 # uploads and retries per user; each one starts a Groq call
       capacity: 20
       period: 1h
+    password-reset:           # forgot and reset requests per client IP, and reset emails per address
+      capacity: 5
+      period: 1h
+  password-reset:
+    token-ttl: 30m
   analysis:
     # Background analysis (AnalysisService, AsyncConfig). One worker, because Groq's free tier allows about one
     # request a minute anyway. 20 waiting is far more than a demo needs; beyond that, uploads fail as "busy".

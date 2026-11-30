@@ -1,11 +1,13 @@
 package com.clausify.config;
 
 import com.clausify.user.JwtService;
+import com.clausify.user.UserRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
@@ -31,12 +33,14 @@ public class JwtConfig {
 
     /**
      * Used by Spring Security's resource server on every request: verifies the HS256 signature
-     * (only HS256 is accepted, so a token cannot switch algorithms), the expiry, and that we issued it.
+     * (only HS256 is accepted, so a token cannot switch algorithms), the expiry, that we issued it, and that it
+     * is newer than the user's last password change.
      */
     @Bean
-    JwtDecoder jwtDecoder(SecretKey jwtSigningKey) {
+    JwtDecoder jwtDecoder(SecretKey jwtSigningKey, UserRepository users) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(jwtSigningKey).macAlgorithm(MacAlgorithm.HS256).build();
-        decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(JwtService.ISSUER));
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+                JwtValidators.createDefaultWithIssuer(JwtService.ISSUER), new PasswordChangeValidator(users)));
         return decoder;
     }
 
