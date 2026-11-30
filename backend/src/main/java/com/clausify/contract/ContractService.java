@@ -99,7 +99,7 @@ public class ContractService {
 
     /**
      * The only way to load a contract for a user request. Another user's contract throws the same 404 as
-     * a missing one, so ids cannot be probed (CLAUDE.md "Ownership").
+     * a missing one, so ids cannot be probed.
      */
     Contract findOwned(Long id, Long userId) {
         return contractRepository.findByIdAndUserId(id, userId).orElseThrow(() -> new NotFoundException(NOT_FOUND));

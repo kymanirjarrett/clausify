@@ -99,7 +99,7 @@ class ContractServiceRetryTest {
         verifyNoInteractions(events);
     }
 
-    /** CLAUDE.md "Ownership": a missing contract and someone else's look the same, and nothing is queued. */
+    /** Ownership: a missing contract and someone else's look the same, and nothing is queued. */
     @Test
     void missingOrForeignContractIsNotFoundAndNothingIsQueued() {
         when(contractRepository.findByIdAndUserId(CONTRACT_ID, USER_ID)).thenReturn(Optional.empty());

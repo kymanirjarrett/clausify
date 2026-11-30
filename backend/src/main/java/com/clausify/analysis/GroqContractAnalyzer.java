@@ -28,7 +28,7 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
 /**
- * The only class that calls an LLM (CLAUDE.md, "AI integration"; ADR 0006). Active only in {@code prod}.
+ * The only class that calls an LLM (ADR 0006). Active only in {@code prod}.
  *
  * <p>How one analysis runs:
  * <ol>

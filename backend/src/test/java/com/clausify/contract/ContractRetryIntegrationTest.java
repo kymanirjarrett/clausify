@@ -127,7 +127,7 @@ class ContractRetryIntegrationTest {
         assertThat(events.stream(ContractUploadedEvent.class)).containsExactly(new ContractUploadedEvent(id));
     }
 
-    /** CLAUDE.md "Ownership": another user's contract gets byte-for-byte the same 404 as a missing one, and is untouched. */
+    /** Ownership: another user's contract gets byte-for-byte the same 404 as a missing one, and is untouched. */
     @Test
     void otherUsersFailedContractIsIndistinguishableFromMissingAndStaysFailed() throws Exception {
         Long mariasContract = save(maria, ContractStatus.FAILED);
