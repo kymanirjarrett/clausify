@@ -17,7 +17,8 @@ interface Category {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, Icon, Wordmark],
   templateUrl: './landing.html',
-  styleUrl: './landing.css',
+  // Layout and look, then the scroll choreography of the sample cards.
+  styleUrls: ['./landing.css', './landing-motion.css'],
 })
 export class Landing {
   protected readonly auth = inject(AuthService);
@@ -31,6 +32,8 @@ export class Landing {
   protected readonly leader = signal<{ d: string; length: number } | null>(null);
   /** Risk categories the hero headline rolls through ("Understand the fine print on ___."). */
   protected readonly words = ['liability', 'payment terms', 'IP rights', 'non-competes', 'termination'];
+  /** The slot ends on a copy of the first word, so the last roll moves forward instead of rewinding. */
+  protected readonly slotWords = [...this.words, this.words[0]];
   protected readonly facts = [
     { value: '8', label: 'risk categories' },
     { value: '104', label: 'standard clauses' },
@@ -59,20 +62,43 @@ export class Landing {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     // Section links land below the fixed nav. The scroller is app-wide, so the offset is reset on leaving.
     const scroller = inject(ViewportScroller);
     scroller.setOffset([0, 96]);
     destroyRef.onDestroy(() => scroller.setOffset([0, 0]));
     afterNextRender(() => {
-      // The word stays still for people who ask for reduced motion.
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        // One pass through the words, then rest on the first: no endless motion beside the copy.
-        let ticks = 0;
+      // People who ask for reduced motion get the finished page: no roll, no marquee, no card animations.
+      const moving = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (moving) {
+        host.classList.add('motion');
+        // One pass through the words, ending on the first again: no endless motion beside the copy.
         const timer = setInterval(() => {
-          this.wordIndex.update(i => (i + 1) % this.words.length);
-          if (++ticks === this.words.length) clearInterval(timer);
+          this.wordIndex.update(i => i + 1);
+          if (this.wordIndex() === this.words.length) clearInterval(timer);
         }, 2600);
         destroyRef.onDestroy(() => clearInterval(timer));
+
+        // Each sample card plays once, when 30% of it is on screen.
+        const cards = new IntersectionObserver((entries) => {
+          for (const entry of entries.filter(e => e.isIntersecting)) {
+            const card = entry.target as HTMLElement;
+            card.classList.add('play');
+            card.querySelectorAll<HTMLElement>('[data-count]').forEach(countUp);
+            cards.unobserve(card);
+          }
+        }, { threshold: 0.3 });
+        host.querySelectorAll('.mock').forEach(card => cards.observe(card));
+        destroyRef.onDestroy(() => cards.disconnect());
+      }
+
+      // The nav turns light once the content sheet slides up underneath it.
+      const sheet = host.querySelector('.sheet-over');
+      if (sheet) {
+        const tone = () => this.navLight.set(sheet.getBoundingClientRect().top <= 72);
+        tone();
+        addEventListener('scroll', tone, { passive: true });
+        destroyRef.onDestroy(() => removeEventListener('scroll', tone));
       }
       const measure = () => this.measureLeader();
       measure();
@@ -122,4 +148,21 @@ export function pathLength(d: string): number {
     x = nx; y = ny;
   }
   return Math.max(length, 1);
+}
+
+/** Counts an element's number from data-from (default 0) up or down to data-count, after data-delay ms. */
+function countUp(el: HTMLElement): void {
+  const to = Number(el.dataset['count']);
+  const from = Number(el.dataset['from'] ?? 0);
+  const delay = Number(el.dataset['delay'] ?? 0);
+  const duration = 1100;
+  el.textContent = String(from);
+  const start = performance.now() + delay;
+  const step = (now: number) => {
+    const t = Math.min(Math.max((now - start) / duration, 0), 1);
+    const eased = 1 - Math.pow(2, -10 * t); // ease-out-expo
+    el.textContent = String(Math.round(from + (to - from) * (t === 1 ? 1 : eased)));
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }

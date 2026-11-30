@@ -32,7 +32,7 @@
           <span aria-hidden="true">
             Understand the fine print on
             <span class="slot"><span class="slot-track" [style.--i]="wordIndex()">
-              @for (word of words; track word) {
+              @for (word of slotWords; track $index) {
                 <span>{{ word }}.</span>
               }
             </span></span>

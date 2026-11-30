@@ -316,8 +316,10 @@ The drop zone is a sheet with a dashed strong-hairline border that turns blue on
 The landing page (`features/landing`) is a deliberate exception to the Specification Sheet world, chosen in #148. The signed-in app keeps every rule above.
 
 - **Hero:** a full-bleed photo (`public/images/hero-freelancer-*.webp`, credited in the footer) under a dark ink overlay, with a floating dark-glass nav. On desktop the hero stays pinned while a vellum sheet with rounded top corners slides up over it.
-- **Headline:** white, with one amber word that cycles once through risk categories, then rests. Screen readers get a fixed sentence; reduced motion keeps the word still.
+- **Headline:** white, ending on one amber word that rolls up like a slot through the risk categories once, then rests. Screen readers get a fixed sentence; reduced motion keeps the word still.
+- **Facts marquee:** real facts scroll right to left on a seamless loop (two identical sets, the copy hidden from assistive tech); hover pauses it and reduced motion stops it.
+- **Nav tone:** dark glass over the photo, white once the content sheet slides underneath.
 - **Actions:** pill buttons. The primary is amber with an ink label (5.72:1); the secondary is a white outline.
 - **Proof:** only real facts (8 categories, 104 standard clauses, no PDFs stored, free). No ratings, testimonials, or customer logos until they exist.
 - **Sections:** a blue label pill and centered heading, then alternating rows that pair copy with a white sample card of the real feature. Sample cards are labeled "Sample".
-- **Motion:** the sheet sliding over the hero is the authored moment; the sample cards rise in once as they enter view, where `animation-timeline` is supported.
+- **Motion:** the sheet sliding over the hero is the authored moment. Each sample card plays once when 30% of it is visible: numbers count up, the clause flag and leader line draw, matches arrive in sequence, the redline strikes then inserts, and the report bar fills.
