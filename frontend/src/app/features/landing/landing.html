@@ -31,7 +31,7 @@
           <span class="sr-only">Understand the fine print on liability, payment terms, IP rights, non-competes, and termination.</span>
           <span aria-hidden="true">
             Understand the fine print on
-            <span class="slot"><span class="slot-track" [style.--i]="wordIndex()">
+            <span class="slot"><span class="slot-track" [class.snap]="snapping()" [style.--i]="wordIndex()">
               @for (word of slotWords; track $index) {
                 <span>{{ word }}.</span>
               }

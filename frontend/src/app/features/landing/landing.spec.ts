@@ -28,6 +28,10 @@ async function render(options: { reducedMotion?: boolean; signedIn?: boolean } =
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: !!options.reducedMotion, media: query }));
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
   vi.stubGlobal('IntersectionObserver', FakeObserver);
+  // jsdom does not run animation frames; run each one on the next task instead.
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
+    setTimeout(() => callback(performance.now()), 0) as unknown as number);
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => clearTimeout(id));
   FakeObserver.instances = [];
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
@@ -65,12 +69,17 @@ describe('Landing', () => {
     expect(activeWord(fixture.nativeElement)).toBe('payment terms.');
   });
 
-  it('stops after one pass and rests on the first word', async () => {
+  it('keeps rolling past the last word back into the second', async () => {
     const fixture = await render();
     vi.advanceTimersByTime(STEP * 5);
     await fixture.whenStable();
     expect(activeWord(fixture.nativeElement)).toBe('liability.');
-    expect(vi.getTimerCount()).toBe(0);
+
+    vi.advanceTimersByTime(STEP);
+    await new Promise(resolve => setTimeout(resolve, 100)); // the two frames of the unseen jump back
+    await fixture.whenStable();
+    expect(activeWord(fixture.nativeElement)).toBe('payment terms.');
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
   });
 
   it('keeps the word still under reduced motion', async () => {
@@ -111,14 +120,19 @@ describe('Landing scroll effects', () => {
     vi.unstubAllGlobals();
   });
 
-  it('plays a sample card once it scrolls into view', async () => {
+  it('plays a sample card each time it scrolls into view', async () => {
     const fixture = await render();
     const cards = FakeObserver.watching('.mock');
     const card = cards.targets.find(t => t.matches('.mock'))!;
     expect(card.classList.contains('play')).toBe(false);
 
-    cards.callback([{ isIntersecting: true, target: card }]);
-
+    cards.callback([{ isIntersecting: true, intersectionRatio: 0.05, target: card }]);
+    expect(card.classList.contains('play')).toBe(false);
+    cards.callback([{ isIntersecting: true, intersectionRatio: 0.2, target: card }]);
+    expect(card.classList.contains('play')).toBe(true);
+    cards.callback([{ isIntersecting: false, intersectionRatio: 0, target: card }]);
+    expect(card.classList.contains('play')).toBe(false);
+    cards.callback([{ isIntersecting: true, intersectionRatio: 0.2, target: card }]);
     expect(card.classList.contains('play')).toBe(true);
     fixture.destroy();
   });

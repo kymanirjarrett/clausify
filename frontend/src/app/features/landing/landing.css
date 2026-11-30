@@ -63,6 +63,7 @@
 .slot-track { display: flex; flex-direction: column; transform: translateY(calc(var(--i, 0) * -1.2em)); }
 .slot-track > span { height: 1.2em; line-height: 1.2em; white-space: nowrap; }
 :host(.motion) .slot-track { transition: transform 700ms var(--ease-out-expo); }
+:host(.motion) .slot-track.snap { transition: none; }
 
 .sheet-sentinel { position: absolute; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none; }
 @keyframes marquee { to { transform: translateX(-50%); } }
