@@ -15,9 +15,13 @@ import { WakingNotice } from './waking-notice';
   imports: [ReactiveFormsModule, RouterLink, AuthFrame, FieldError, Icon, WakingNotice],
   template: `
     <cl-auth-frame heading="Log in">
-      @if (expired) {
+      @if (reason === 'expired') {
         <p role="status" class="mt-5 rounded-[3px] border border-blue bg-blue-wash px-3.5 py-3 text-sm text-blue-ink">
           Your session has ended. Log in again to continue.
+        </p>
+      } @else if (reason === 'reset') {
+        <p role="status" class="mt-5 rounded-[3px] border border-pass bg-pass-wash px-3.5 py-3 text-sm text-ink">
+          Your password is changed. Log in with the new one.
         </p>
       }
       @if (formError()) {
@@ -36,7 +40,10 @@ import { WakingNotice } from './waking-notice';
           <cl-field-error id="email-error" [message]="errorFor('email')" />
         </div>
         <div>
-          <label for="password" class="text-sm font-medium">Password</label>
+          <div class="flex items-baseline justify-between gap-3">
+            <label for="password" class="text-sm font-medium">Password</label>
+            <a routerLink="/forgot-password" class="text-sm text-blue-ink underline">Forgot your password?</a>
+          </div>
           <div class="relative mt-1.5">
             <input id="password" [type]="showPassword() ? 'text' : 'password'" class="field-input pr-12" formControlName="password"
                    autocomplete="current-password"
@@ -66,7 +73,7 @@ export class Login {
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(NonNullableFormBuilder);
 
-  protected readonly expired = this.route.snapshot.queryParamMap.get('reason') === 'expired';
+  protected readonly reason = this.route.snapshot.queryParamMap.get('reason');
   protected readonly form = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],

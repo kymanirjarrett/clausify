@@ -4,6 +4,9 @@ import { signedInGuard, signedOutGuard } from './core/auth.guards';
 export const routes: Routes = [
   { path: '', title: 'Clausify · Contract review for freelancers', loadComponent: () => import('./features/landing/landing').then((m) => m.Landing) },
   { path: 'login', title: 'Log in · Clausify', canActivate: [signedOutGuard], loadComponent: () => import('./features/auth/login').then((m) => m.Login) },
+  { path: 'forgot-password', title: 'Reset your password · Clausify', canActivate: [signedOutGuard], loadComponent: () => import('./features/auth/forgot-password').then((m) => m.ForgotPassword) },
+  // No guard: the emailed link must work even in a browser that is still signed in.
+  { path: 'reset-password', title: 'Set a new password · Clausify', loadComponent: () => import('./features/auth/reset-password').then((m) => m.ResetPassword) },
   { path: 'signup', title: 'Create an account · Clausify', canActivate: [signedOutGuard], loadComponent: () => import('./features/auth/signup').then((m) => m.Signup) },
   {
     path: 'app',
