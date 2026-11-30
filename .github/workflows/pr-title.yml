@@ -18,7 +18,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          # Keep in sync with the commit types in CLAUDE.md.
+          # The Conventional Commits types this repo uses.
           types: |
             feat
             fix

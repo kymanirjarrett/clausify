@@ -11,7 +11,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Import;
 
 /**
- * Guards the "local and tests never call the AI" rule (CLAUDE.md): outside {@code prod} the only analyzer is
+ * Guards the "local and tests never call the AI" rule (ADR 0006): outside {@code prod} the only analyzer is
  * the fake one and no Spring AI chat client exists, so nothing can reach Groq even by accident.
  */
 @SpringBootTest

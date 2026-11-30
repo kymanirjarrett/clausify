@@ -16,7 +16,11 @@ public class PasswordResetConfig {
         executor.setThreadNamePrefix("mail-");
         executor.setCorePoolSize(1);
         executor.setMaxPoolSize(1);
-        executor.setQueueCapacity(50);
+        // Small: rejections are handled (the request still answers 202), and a long queue would outlive the links.
+        executor.setQueueCapacity(10);
+        // Emails are quick, so a redeploy waits for queued ones instead of silently dropping them.
+        executor.setWaitForTasksToCompleteOnShutdown(true);
+        executor.setAwaitTerminationSeconds(20);
         return executor;
     }
 }

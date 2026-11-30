@@ -5,9 +5,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
-/** Local and test stand-in: writes the email to the console instead of sending it (prints the reset link). */
+/**
+ * Local and test stand-in: writes the email to the console instead of sending it (prints the reset link). Only the
+ * {@code local} profile, so a misnamed deployment profile fails to start rather than logging live reset links.
+ */
 @Component
-@Profile("!prod")
+@Profile("local")
 public class LoggingEmailSender implements EmailSender {
 
     private static final Logger log = LoggerFactory.getLogger(LoggingEmailSender.class);

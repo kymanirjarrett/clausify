@@ -10,7 +10,8 @@ import java.time.Duration;
  */
 @ConfigurationProperties("clausify.rate-limit")
 public record RateLimitProperties(boolean enabled, Limit login, Limit register, Limit loginFailuresPerEmail,
-                                  Limit analysis, Limit passwordReset) {
+                                  Limit analysis, Limit forgotPassword, Limit resetPassword,
+                                  Limit resetEmailsPerAddress, Limit resetEmailsGlobal) {
 
     public record Limit(int capacity, Duration period) {
 

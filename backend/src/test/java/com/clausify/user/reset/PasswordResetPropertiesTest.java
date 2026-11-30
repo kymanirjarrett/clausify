@@ -23,15 +23,36 @@ class PasswordResetPropertiesTest {
     /** An unset APP_URL arrives as "${APP_URL}" or null; either would email broken links. */
     @ParameterizedTest
     @NullSource
-    @ValueSource(strings = {"", "${APP_URL}", "clausifysolutions.vercel.app", "https://example.com/"})
+    @ValueSource(strings = {"", "${APP_URL}", "clausifysolutions.vercel.app", "https://example.com/",
+            "http://clausifysolutions.vercel.app"})
     void rejectsAnythingButAnOrigin(String appUrl) {
         assertThatThrownBy(() -> new PasswordResetProperties(appUrl, TTL, "x"))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void rejectsANonPositiveLifetime() {
-        assertThatThrownBy(() -> new PasswordResetProperties("https://example.com", Duration.ZERO, "x"))
+    void allowsPlainHttpOnlyForLocalhost() {
+        assertThatCode(() -> new PasswordResetProperties("http://localhost:4200", TTL, "x")).doesNotThrowAnyException();
+    }
+
+    /** An unset MAIL_FROM would fail every send in the background, so startup fails instead. */
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", " ", "${MAIL_FROM}"})
+    void requiresASender(String mailFrom) {
+        assertThatThrownBy(() -> new PasswordResetProperties("https://example.com", TTL, mailFrom))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @org.junit.jupiter.params.provider.MethodSource("nonPositiveLifetimes")
+    void rejectsANonPositiveLifetime(Duration ttl) {
+        assertThatThrownBy(() -> new PasswordResetProperties("https://example.com", ttl, "x"))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    static java.util.stream.Stream<Duration> nonPositiveLifetimes() {
+        return java.util.stream.Stream.of(Duration.ZERO, Duration.ofMinutes(-1));
     }
 }

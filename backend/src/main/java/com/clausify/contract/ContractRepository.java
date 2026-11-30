@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Every lookup that serves a user request is scoped by owner (CLAUDE.md "Ownership"): a contract that
+ * Every lookup that serves a user request is scoped by owner: a contract that
  * belongs to someone else is indistinguishable from one that does not exist.
  */
 public interface ContractRepository extends JpaRepository<Contract, Long> {

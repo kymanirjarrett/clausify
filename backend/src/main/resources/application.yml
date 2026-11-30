@@ -59,9 +59,18 @@ clausify:
     analysis:                 # uploads and retries per user; each one starts a Groq call
       capacity: 20
       period: 1h
-    password-reset:           # forgot and reset requests per client IP, and reset emails per address
+    forgot-password:          # reset link requests per client IP
+      capacity: 10
+      period: 1h
+    reset-password:           # attempts to set a new password per client IP
+      capacity: 10
+      period: 15m
+    reset-emails-per-address: # reset emails to one address; extra requests are dropped silently
       capacity: 5
       period: 1h
+    reset-emails-global:      # all reset emails; stays under Brevo's free 300 a day
+      capacity: 200
+      period: 24h
   password-reset:
     token-ttl: 30m
   analysis:

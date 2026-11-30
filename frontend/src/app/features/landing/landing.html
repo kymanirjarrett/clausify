@@ -48,8 +48,8 @@
         </div>
       </div>
 
-      <div class="marquee mt-16 border-t border-white/20 pt-6">
-        <div class="marquee-track">
+      <div class="marquee mt-16 border-t border-white/20 pt-6" [class.paused]="marqueePaused()">
+        <div class="marquee-window"><div class="marquee-track">
           @for (set of [0, 1]; track set) {
             <ul class="marquee-set" [attr.aria-label]="set === 0 ? 'At a glance' : null" [attr.aria-hidden]="set === 1 ? 'true' : null">
               @for (fact of facts; track fact.label) {
@@ -57,13 +57,16 @@
               }
             </ul>
           }
-        </div>
+        </div></div>
+        <button type="button" class="marquee-toggle" (click)="marqueePaused.set(!marqueePaused())"
+                [attr.aria-pressed]="marqueePaused()">{{ marqueePaused() ? 'Play' : 'Pause' }}</button>
       </div>
     </div>
   </section>
 
   <!-- The sheet: everything below slides up over the hero. -->
   <div class="sheet-over">
+    <div class="sheet-sentinel" aria-hidden="true"></div>
     <section id="features" class="mx-auto max-w-[76rem] px-5 pt-20 sm:px-8 lg:pt-28" aria-labelledby="features-title">
       <div class="mx-auto max-w-[40rem] text-center">
         <span class="label-pill">What you get</span>

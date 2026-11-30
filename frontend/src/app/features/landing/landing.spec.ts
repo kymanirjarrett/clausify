@@ -7,10 +7,28 @@ import { Landing, pathLength } from './landing';
 
 const STEP = 2600;
 
+/** Records each observer so a test can report elements as visible. */
+class FakeObserver {
+  static instances: FakeObserver[] = [];
+  readonly targets: Element[] = [];
+  disconnected = false;
+  constructor(readonly callback: (entries: Partial<IntersectionObserverEntry>[]) => void) {
+    FakeObserver.instances.push(this);
+  }
+  observe(target: Element) { this.targets.push(target); }
+  unobserve() {}
+  disconnect() { this.disconnected = true; }
+  /** The observer watching elements that match the selector. */
+  static watching(selector: string): FakeObserver {
+    return FakeObserver.instances.find(o => o.targets.some(t => t.matches(selector)))!;
+  }
+}
+
 async function render(options: { reducedMotion?: boolean; signedIn?: boolean } = {}) {
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: !!options.reducedMotion, media: query }));
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
-  vi.stubGlobal('IntersectionObserver', class { observe() {} unobserve() {} disconnect() {} });
+  vi.stubGlobal('IntersectionObserver', FakeObserver);
+  FakeObserver.instances = [];
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     imports: [Landing],
@@ -83,6 +101,46 @@ describe('Landing', () => {
     const nav = (await render({ signedIn: true })).nativeElement.querySelector('header') as HTMLElement;
     expect(nav.querySelector('a[href="/app"]')?.textContent).toContain('My contracts');
     expect(nav.textContent).not.toContain('Log in');
+  });
+});
+
+describe('Landing scroll effects', () => {
+  beforeEach(() => vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] }));
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('plays a sample card once it scrolls into view', async () => {
+    const fixture = await render();
+    const cards = FakeObserver.watching('.mock');
+    const card = cards.targets.find(t => t.matches('.mock'))!;
+    expect(card.classList.contains('play')).toBe(false);
+
+    cards.callback([{ isIntersecting: true, target: card }]);
+
+    expect(card.classList.contains('play')).toBe(true);
+    fixture.destroy();
+  });
+
+  it('turns the nav light once the sheet slides under it', async () => {
+    const fixture = await render();
+    const tone = FakeObserver.watching('.sheet-sentinel');
+
+    tone.callback([{ boundingClientRect: { top: 0 } as DOMRectReadOnly }]);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('header').classList.contains('nav-light')).toBe(true);
+
+    tone.callback([{ boundingClientRect: { top: 600 } as DOMRectReadOnly }]);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('header').classList.contains('nav-light')).toBe(false);
+  });
+
+  it('disconnects every observer when the page is left', async () => {
+    const fixture = await render();
+    fixture.destroy();
+    expect(FakeObserver.instances.length).toBeGreaterThan(0);
+    expect(FakeObserver.instances.every(o => o.disconnected)).toBe(true);
   });
 });
 

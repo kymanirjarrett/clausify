@@ -3,6 +3,7 @@ package com.clausify.user.reset;
 import org.springframework.context.annotation.Profile;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.stereotype.Component;
 
 /** Sends through the SMTP relay configured by {@code spring.mail.*} (Brevo in production). */
@@ -16,6 +17,14 @@ public class SmtpEmailSender implements EmailSender {
     public SmtpEmailSender(JavaMailSender mailSender, PasswordResetProperties properties) {
         this.mailSender = mailSender;
         this.properties = properties;
+        // Unset MAIL_USERNAME or MAIL_PASSWORD arrive as literal "${...}"; fail the deploy instead of every send.
+        if (mailSender instanceof JavaMailSenderImpl impl && (unset(impl.getUsername()) || unset(impl.getPassword()))) {
+            throw new IllegalStateException("MAIL_USERNAME and MAIL_PASSWORD must be set for the prod profile.");
+        }
+    }
+
+    private static boolean unset(String value) {
+        return value == null || value.isBlank() || value.contains("${");
     }
 
     @Override

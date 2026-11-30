@@ -17,11 +17,13 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
-import org.hibernate.annotations.Generated;
 
 import java.time.Instant;
 
-/** One emailed reset link (V8). The raw token is never stored, only its SHA-256 hash. */
+/**
+ * One emailed reset link (V8). The raw token is never stored, only its SHA-256 hash. A used link is deleted, so the
+ * table's {@code used_at} column stays unused; {@code created_at} is filled by the database for auditing.
+ */
 @Entity
 @Table(name = "password_reset_tokens")
 @Getter
@@ -49,15 +51,10 @@ public class PasswordResetToken {
     @Column(name = "expires_at", nullable = false)
     private Instant expiresAt;
 
-    @Column(name = "used_at")
-    private Instant usedAt;
 
-    @Generated
-    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
-    private Instant createdAt;
 
-    /** Usable only once and only before it expires. */
+    /** Usable until it expires; using it deletes it. */
     public boolean isUsable(Instant now) {
-        return usedAt == null && now.isBefore(expiresAt);
+        return now.isBefore(expiresAt);
     }
 }

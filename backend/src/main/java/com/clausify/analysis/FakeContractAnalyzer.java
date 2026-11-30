@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Stand-in analyzer for local development and every test: returns the same findings for any contract, makes no
- * network calls, and needs no API key (CLAUDE.md, "AI integration"). It lives in {@code src/main} because local
+ * network calls, and needs no API key (ADR 0006). It lives in {@code src/main} because local
  * runs use it. It deliberately has no Spring AI types.
  *
  * <p>The scores match the worked example in course/docs/spec.md, Risk scoring: risky findings of 85, 78, and 55 plus one favorable
