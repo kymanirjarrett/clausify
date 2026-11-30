@@ -98,6 +98,11 @@ management:
     health:
       # UP or DOWN only; component details (database version, disk) stay private.
       show-details: never
+  health:
+    mail:
+      # The mail starter would otherwise log in to the SMTP relay on every health probe and report DOWN when
+      # it can't, which would fail Render's health checks. A broken mail setup only affects reset emails (#147).
+      enabled: false
 
 server:
   tomcat:

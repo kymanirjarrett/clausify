@@ -11,4 +11,15 @@ import java.time.Duration;
  */
 @ConfigurationProperties("clausify.password-reset")
 public record PasswordResetProperties(String appUrl, Duration tokenTtl, String mailFrom) {
+
+    /** A missing APP_URL would email broken links, so the API refuses to start without a real origin. */
+    public PasswordResetProperties {
+        if (appUrl == null || !appUrl.matches("https?://[^\\s$]+") || appUrl.endsWith("/")) {
+            throw new IllegalArgumentException(
+                    "clausify.password-reset.app-url must be the web app origin, like https://example.com (no trailing slash).");
+        }
+        if (tokenTtl == null || tokenTtl.isNegative() || tokenTtl.isZero()) {
+            throw new IllegalArgumentException("clausify.password-reset.token-ttl must be positive.");
+        }
+    }
 }
