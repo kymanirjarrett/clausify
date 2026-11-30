@@ -11,6 +11,8 @@
 .marquee-set li { white-space: nowrap; }
 .marquee strong { display: block; color: #fff; font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; }
 :host(.motion) .marquee-track { animation: marquee 40s linear infinite; }
+/* Keyframes must live in the same stylesheet as the rule that uses them: Angular scopes their names per file. */
+@keyframes marquee { to { transform: translateX(-50%); } }
 .marquee:hover .marquee-track { animation-play-state: paused; }
 /* Without motion the facts simply wrap, and the copy that makes the loop seamless is not shown. */
 :host(:not(.motion)) .marquee-window { mask-image: none; }
