@@ -29,6 +29,10 @@ export class Dashboard {
   protected readonly error = signal<string | null>(null);
   protected readonly justUploaded = signal<number | null>(null);
   protected readonly announcement = signal('');
+  /** FR-8: the row whose Delete is waiting for confirmation, and the one being deleted. */
+  protected readonly confirmingId = signal<number | null>(null);
+  protected readonly deletingId = signal<number | null>(null);
+  protected readonly deleteError = signal<string | null>(null);
 
   protected readonly rows = computed(() => this.page()?.content ?? []);
   protected readonly inProgress = computed(() =>
@@ -86,6 +90,38 @@ export class Dashboard {
     this.announcement.set(`${contract.filename} uploaded and queued for analysis.`);
     this.pageIndex.set(0);
     this.load(true);
+  }
+
+  /** FR-8: the first click on a row's Delete only asks to confirm. */
+  protected askDelete(id: number): void {
+    this.deleteError.set(null);
+    this.confirmingId.set(id);
+  }
+
+  /** FR-8: Cancel deletes nothing. */
+  protected cancelDelete(): void {
+    this.confirmingId.set(null);
+  }
+
+  /** FR-8: deletes the contract, then reloads the register so its row is gone. */
+  protected confirmDelete(contract: ContractSummary): void {
+    this.deletingId.set(contract.id);
+    this.contracts.delete(contract.id).subscribe({
+      next: () => {
+        this.deletingId.set(null);
+        this.confirmingId.set(null);
+        this.announcement.set(`${contract.filename} deleted.`);
+        // Step back a page if this was the last row on a later page.
+        const p = this.page();
+        if (p && p.content.length === 1 && this.pageIndex() > 0) this.pageIndex.update((i) => i - 1);
+        this.load(true);
+      },
+      error: (error) => {
+        this.deletingId.set(null);
+        this.confirmingId.set(null);
+        this.deleteError.set(toApiError(error).message);
+      },
+    });
   }
 
   /** Refresh while any visible contract is still in progress and the tab is visible. */

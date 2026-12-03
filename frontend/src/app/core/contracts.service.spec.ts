@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import { MAX_UPLOAD_BYTES, downloadName, formatBytes, validatePdf } from './contracts.service';
+import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { ContractsService, MAX_UPLOAD_BYTES, downloadName, formatBytes, validatePdf } from './contracts.service';
 
 const file = (name: string, size: number, type = 'application/pdf') =>
   ({ name, size, type }) as File;
@@ -37,5 +40,41 @@ describe('downloadName', () => {
   it('falls back when the header is missing or has no name', () => {
     expect(downloadName(null, 'Clausify_Report.pdf')).toBe('Clausify_Report.pdf');
     expect(downloadName('attachment', 'Clausify_Report.pdf')).toBe('Clausify_Report.pdf');
+  });
+});
+
+describe('ContractsService.delete', () => {
+  let contracts: ContractsService;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    contracts = TestBed.inject(ContractsService);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  it('sends DELETE for that contract and completes on 204', () => {
+    let done = false;
+    contracts.delete(7).subscribe({ complete: () => (done = true) });
+
+    const request = http.expectOne('/api/contracts/7');
+    expect(request.request.method).toBe('DELETE');
+    request.flush(null, { status: 204, statusText: 'No Content' });
+
+    expect(done).toBe(true);
+  });
+
+  it('passes a 404 through, so the page can show the error', () => {
+    let status = 0;
+    contracts.delete(99).subscribe({ error: (e: HttpErrorResponse) => (status = e.status) });
+
+    http.expectOne('/api/contracts/99').flush(
+      { title: 'Not Found', status: 404, detail: 'Contract not found.' },
+      { status: 404, statusText: 'Not Found' },
+    );
+
+    expect(status).toBe(404);
   });
 });

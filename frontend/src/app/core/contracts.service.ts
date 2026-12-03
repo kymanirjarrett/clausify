@@ -29,6 +29,11 @@ export class ContractsService {
     return this.http.post<ContractSummary>(`/api/contracts/${id}/retry`, null);
   }
 
+  /** FR-8: permanently deletes the contract with its text, analysis, and findings (204). 404 if missing or not yours. */
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`/api/contracts/${id}`);
+  }
+
   /** FR-11: the report PDF with its response headers, so the caller can read the file name. 409 until ANALYZED. */
   report(id: number): Observable<HttpResponse<Blob>> {
     return this.http.get(`/api/contracts/${id}/report`, { responseType: 'blob', observe: 'response' });

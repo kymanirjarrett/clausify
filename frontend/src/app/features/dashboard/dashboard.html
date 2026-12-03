@@ -17,6 +17,10 @@
     }
   </div>
 
+  @if (deleteError(); as message) {
+    <p role="alert" class="mt-4 rounded-[3px] border border-fail bg-fail-wash px-4 py-3 text-sm text-fail">{{ message }}</p>
+  }
+
   @if (loading() && !page()) {
     <div class="mt-1" aria-busy="true" aria-label="Loading contracts">
       @for (i of [1, 2, 3]; track i) {
@@ -48,7 +52,8 @@
             <th scope="col" class="font-normal">Uploaded</th>
             <th scope="col" class="text-right font-normal">Pages</th>
             <th scope="col" class="text-right font-normal">Size</th>
-            <th scope="col" class="font-normal">Status</th>
+            <th scope="col" class="cell-status font-normal">Status</th>
+            <th scope="col" class="cell-action font-normal">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -64,6 +69,20 @@
               <td class="cell-meta tabular text-right text-ink-2"><span class="sm:hidden">Pages </span>{{ contract.pageCount }}</td>
               <td class="cell-meta tabular whitespace-nowrap text-right text-ink-2">{{ formatBytes(contract.sizeBytes) }}</td>
               <td class="cell-status"><cl-status-stamp [status]="contract.status" /></td>
+              <!-- FR-8: Delete asks to confirm in the row; Cancel deletes nothing. -->
+              <td class="cell-action whitespace-nowrap">
+                @if (confirmingId() === contract.id) {
+                  <span class="row-action inline-flex items-center gap-2" role="group" [attr.aria-label]="'Confirm deleting ' + contract.filename">
+                    <span class="text-sm text-ink-2">Delete?</span>
+                    <button type="button" class="stamp stamp-danger" [disabled]="deletingId() === contract.id" (click)="confirmDelete(contract)">
+                      {{ deletingId() === contract.id ? 'Deleting…' : 'Yes, delete' }}
+                    </button>
+                    <button type="button" class="stamp stamp-quiet" [disabled]="deletingId() === contract.id" (click)="cancelDelete()">Cancel</button>
+                  </span>
+                } @else {
+                  <button type="button" class="row-action stamp stamp-danger" [attr.aria-label]="'Delete ' + contract.filename" (click)="askDelete(contract.id)">Delete</button>
+                }
+              </td>
             </tr>
           }
         </tbody>
