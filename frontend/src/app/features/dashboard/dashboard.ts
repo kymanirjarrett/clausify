@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ContractSummary, Page } from '../../core/api.models';
+import { ContractSummary, Page, RiskLevel } from '../../core/api.models';
 import { ContractsService, formatBytes } from '../../core/contracts.service';
 import { toApiError } from '../../core/problem';
 import { contractNumber, formatDateTime } from '../../shared/format';
@@ -8,6 +8,7 @@ import { Icon } from '../../shared/icon';
 import { StatusStamp } from '../../shared/status-stamp';
 import { UploadSheet } from './upload-sheet';
 import { Breakable } from '../../shared/breakable';
+import { levelLabel } from '../contract/analysis-view';
 
 const PAGE_SIZE = 20;
 const POLL_MS = 5000;
@@ -47,6 +48,7 @@ export class Dashboard {
   protected readonly contractNumber = contractNumber;
   protected readonly formatBytes = formatBytes;
   protected readonly formatDateTime = formatDateTime;
+  protected readonly levelLabel = levelLabel;
 
   private pollTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -90,6 +92,11 @@ export class Dashboard {
     this.announcement.set(`${contract.filename} uploaded and queued for analysis.`);
     this.pageIndex.set(0);
     this.load(true);
+  }
+
+  /** FR-4: the same stamp colors as the results page: amber for Medium and High, plain for Low. */
+  protected riskTone(level: RiskLevel): string {
+    return level === 'LOW' ? 'text-ink-2 bg-sheet' : 'text-amber-ink bg-amber-wash';
   }
 
   /** FR-8: the first click on a row's Delete only asks to confirm. */

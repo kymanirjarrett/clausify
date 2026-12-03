@@ -52,6 +52,7 @@
             <th scope="col" class="font-normal">Uploaded</th>
             <th scope="col" class="text-right font-normal">Pages</th>
             <th scope="col" class="text-right font-normal">Size</th>
+            <th scope="col" class="cell-risk font-normal">Risk</th>
             <th scope="col" class="cell-status font-normal">Status</th>
             <th scope="col" class="cell-action font-normal">Actions</th>
           </tr>
@@ -68,6 +69,17 @@
               <td class="cell-meta tabular whitespace-nowrap text-ink-2">{{ formatDateTime(contract.uploadedAt) }}</td>
               <td class="cell-meta tabular text-right text-ink-2"><span class="sm:hidden">Pages </span>{{ contract.pageCount }}</td>
               <td class="cell-meta tabular whitespace-nowrap text-right text-ink-2">{{ formatBytes(contract.sizeBytes) }}</td>
+              <!-- FR-4: risk level and score once analyzed; a dash until then. -->
+              <td class="cell-risk">
+                @if (contract.riskLevel && contract.overallScore !== null) {
+                  <span class="stamp" [class]="riskTone(contract.riskLevel)"
+                        [attr.aria-label]="levelLabel(contract.riskLevel) + ' risk, ' + contract.overallScore + ' out of 100'">
+                    {{ levelLabel(contract.riskLevel) }} · {{ contract.overallScore }}
+                  </span>
+                } @else {
+                  <span class="text-ink-3" aria-label="Not analyzed yet">—</span>
+                }
+              </td>
               <td class="cell-status"><cl-status-stamp [status]="contract.status" /></td>
               <!-- FR-8: Delete asks to confirm in the row; Cancel deletes nothing. -->
               <td class="cell-action whitespace-nowrap">
