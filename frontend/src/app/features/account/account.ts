@@ -5,6 +5,7 @@ import { PHONE_PATTERN, AccountService, accountChanges } from '../../core/accoun
 import { AccountDetails, AccountStats, ContractSummary } from '../../core/api.models';
 import { AuthService } from '../../core/auth.service';
 import { ContractsService } from '../../core/contracts.service';
+import { ThemeService } from '../../core/theme.service';
 import { toApiError } from '../../core/problem';
 import { Breakable } from '../../shared/breakable';
 import { contractNumber, formatDate } from '../../shared/format';
@@ -111,6 +112,21 @@ const RECENT = 5;
       }
     </section>
 
+    <!-- #167: dark mode for the signed-in pages. Starts from the OS setting; the choice is remembered in this browser. -->
+    <section class="mt-12 max-w-[44rem]" aria-labelledby="appearance-title">
+      <h2 id="appearance-title" class="border-b border-ink pb-3 text-lg font-semibold">Appearance</h2>
+      <div class="mt-4 flex items-center justify-between gap-6">
+        <div>
+          <p id="dark-label" class="font-medium">Dark mode</p>
+          <p id="dark-hint" class="mt-1 text-sm text-ink-2">Applies to the signed-in pages on this browser.</p>
+        </div>
+        <button type="button" role="switch" class="switch" [attr.aria-checked]="themes.dark()"
+                aria-labelledby="dark-label" aria-describedby="dark-hint" (click)="themes.toggle()">
+          <span class="switch-thumb" aria-hidden="true"></span>
+        </button>
+      </div>
+    </section>
+
     <section class="mt-12 max-w-[44rem]" aria-labelledby="privacy-title">
       <h2 id="privacy-title" class="text-lg font-semibold">Your data</h2>
       <ul class="mt-4 space-y-3 leading-relaxed text-ink-2">
@@ -137,12 +153,22 @@ const RECENT = 5;
     .recent-row:hover { background: var(--color-sheet); }
     .recent-row > :nth-child(2) { grid-row: 2; }
     .recent-row > cl-status-stamp { grid-row: 1 / span 2; grid-column: 2; }
+    .switch { position: relative; flex: none; width: 2.75rem; height: 1.5rem; border-radius: 999px; cursor: pointer;
+      background: var(--color-rule-strong); transition: background-color 160ms var(--ease-out-expo); }
+    .switch[aria-checked='true'] { background: var(--color-blue); }
+    .switch:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 3px; }
+    .switch-thumb { position: absolute; top: 0.1875rem; left: 0.1875rem; width: 1.125rem; height: 1.125rem; border-radius: 999px;
+      background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.3); transition: transform 160ms var(--ease-out-expo); }
+    .switch[aria-checked='true'] .switch-thumb { transform: translateX(1.25rem); }
+    @media (prefers-reduced-motion: reduce) { .switch, .switch-thumb { transition: none; } }
   `,
 })
 export class Account {
   protected readonly auth = inject(AuthService);
   private readonly accounts = inject(AccountService);
   private readonly contracts = inject(ContractsService);
+  /** #167: dark mode for the signed-in pages. */
+  protected readonly themes = inject(ThemeService);
   private readonly fb = inject(NonNullableFormBuilder);
 
   protected readonly account = signal<AccountDetails | null>(null);

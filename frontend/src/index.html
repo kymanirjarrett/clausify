@@ -8,6 +8,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F2F4F1">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <!-- Dark mode (#167): the saved choice, or the OS setting if none, applied before the first paint so the app never flashes white. Same rule as theme.service.ts. -->
+  <script>try{var t=localStorage.getItem('clausify-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Clausify">
   <meta property="og:image" content="https://clausifysolutions.vercel.app/images/hero-freelancer-1200.webp">

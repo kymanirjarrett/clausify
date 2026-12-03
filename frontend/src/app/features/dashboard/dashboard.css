@@ -4,7 +4,7 @@
 .register th:first-child, .register td:first-child { padding-left: 0.25rem; max-width: 26rem; }
 .register thead th { padding-top: 0.85rem; padding-bottom: 0.6rem; }
 .register tbody tr { position: relative; transition: background-color 160ms var(--ease-out-expo); }
-.register tbody tr:hover { background: rgb(251 252 250 / 0.9); }
+.register tbody tr:hover { background: var(--color-sheet); }
 /* The whole row is the link target; the anchor's box covers it. */
 .row-link { display: block; min-width: 0; }
 .row-link::after { content: ''; position: absolute; inset: 0; }

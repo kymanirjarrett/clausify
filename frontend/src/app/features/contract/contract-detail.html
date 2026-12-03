@@ -29,7 +29,7 @@
       <h2 id="delete-title" class="font-semibold">Delete this contract?</h2>
       <p id="delete-desc" class="mt-1 text-sm text-ink-2">This permanently removes the contract, its text, and its analysis. It can't be undone.</p>
       <div class="mt-4 flex gap-3">
-        <button type="button" class="btn btn-primary !bg-fail !border-fail" [disabled]="deleting()" (click)="confirmDelete(c.id)">
+        <button type="button" class="btn btn-primary !bg-fail !border-fail !text-sheet" [disabled]="deleting()" (click)="confirmDelete(c.id)">
           {{ deleting() ? 'Deleting…' : 'Delete' }}
         </button>
         <button type="button" class="btn btn-secondary" [disabled]="deleting()" (click)="cancelDelete()">Cancel</button>
