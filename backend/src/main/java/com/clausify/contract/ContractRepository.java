@@ -23,12 +23,15 @@ public interface ContractRepository extends JpaRepository<Contract, Long> {
 
     /**
      * One page of the user's contracts as summaries. Selecting only the summary columns keeps Hibernate from
-     * loading each contract's extracted text, which the list never shows.
+     * loading each contract's extracted text, which the list never shows. The left join adds each contract's
+     * overall score and risk level (FR-4), which stay {@code null} until it has an analysis.
      */
     @Query(value = """
             select new com.clausify.contract.ContractSummaryResponse(
-                c.id, c.originalFilename, c.fileSizeBytes, c.pageCount, c.status, c.uploadedAt)
+                c.id, c.originalFilename, c.fileSizeBytes, c.pageCount, c.status, c.uploadedAt,
+                a.overallScore, a.riskLevel)
             from Contract c
+            left join com.clausify.analysis.Analysis a on a.contract = c
             where c.user.id = :userId
             """,
             countQuery = "select count(c) from Contract c where c.user.id = :userId")

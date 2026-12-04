@@ -16,8 +16,29 @@
 } @else if (contract(); as c) {
   <header class="mt-6 flex flex-wrap items-start justify-between gap-4">
     <h1 class="min-w-0 text-[1.875rem] font-semibold leading-tight tracking-[-0.03em]"><cl-breakable [text]="c.filename" /></h1>
-    <cl-status-stamp [status]="c.status" class="mt-2" />
+    <div class="mt-2 flex items-center gap-3">
+      <cl-status-stamp [status]="c.status" />
+      <!-- FR-8: the first click only opens the confirm step below. -->
+      <button type="button" class="stamp stamp-danger" [disabled]="confirmingDelete() || deleting()" (click)="askDelete()">Delete</button>
+    </div>
   </header>
+
+  @if (confirmingDelete()) {
+    <!-- FR-8: Cancel deletes nothing; Delete removes the contract and returns to the dashboard. -->
+    <section class="mt-4 max-w-[36rem] rounded-[3px] border border-fail bg-fail-wash p-4" role="alertdialog" aria-labelledby="delete-title" aria-describedby="delete-desc">
+      <h2 id="delete-title" class="font-semibold">Delete this contract?</h2>
+      <p id="delete-desc" class="mt-1 text-sm text-ink-2">This permanently removes the contract, its text, and its analysis. It can't be undone.</p>
+      <div class="mt-4 flex gap-3">
+        <button type="button" class="btn btn-primary !bg-fail !border-fail !text-sheet" [disabled]="deleting()" (click)="confirmDelete(c.id)">
+          {{ deleting() ? 'Deleting…' : 'Delete' }}
+        </button>
+        <button type="button" class="btn btn-secondary" [disabled]="deleting()" (click)="cancelDelete()">Cancel</button>
+      </div>
+    </section>
+  }
+  @if (deleteError(); as message) {
+    <p class="mt-2 text-sm text-fail" role="alert">{{ message }}</p>
+  }
 
   <!-- Title block: the contract's particulars. -->
   <dl class="title-block mt-8 grid grid-cols-2 sm:grid-cols-5">

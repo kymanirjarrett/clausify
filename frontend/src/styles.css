@@ -36,6 +36,36 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/*
+ * Dark mode (#167): the same tokens with dark values. Only the signed-in app (cl-shell) changes;
+ * the landing, login, and signup pages stay light. ThemeService (the Account page switch) sets data-theme on <html>.
+ */
+html[data-theme='dark']:has(cl-shell) {
+  color-scheme: dark;
+
+  --color-vellum: #14181c;
+  --color-sheet: #1b2025;
+  --color-ink: #e6e9e7;
+  --color-ink-2: #b4bcc2;
+  --color-ink-3: #939ca3;
+  --color-rule: #2e353b;
+  --color-rule-strong: #4a535a;
+  --color-ghost: #252b31;
+
+  --color-blue: #4f78e3;
+  --color-blue-ink: #9db4f4;
+  --color-blue-wash: #1c2a4a;
+
+  --color-amber: #e0913c;
+  --color-amber-ink: #f0b46c;
+  --color-amber-wash: #3a2a14;
+
+  --color-pass: #5fbf86;
+  --color-pass-wash: #173a26;
+  --color-fail: #e07a62;
+  --color-fail-wash: #3f1f17;
+}
+
 @layer base {
   html {
     color-scheme: light;
@@ -153,6 +183,35 @@
     border: 1px solid currentColor;
     border-radius: 2px;
     white-space: nowrap;
+  }
+
+  /* FR-8: a Delete action drawn as a red stamp, so it matches the status stamps beside it. */
+  .stamp-danger {
+    color: var(--color-fail);
+    background: var(--color-fail-wash);
+    cursor: pointer;
+    transition: background-color 160ms var(--ease-out-expo), color 160ms var(--ease-out-expo);
+  }
+  .stamp-danger:hover:not(:disabled) {
+    color: var(--color-sheet);
+    background: var(--color-fail);
+    border-color: var(--color-fail);
+  }
+  .stamp-danger:focus-visible, .stamp-quiet:focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+  .stamp-danger:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  /* The Cancel stamp next to a Delete stamp. */
+  .stamp-quiet {
+    color: var(--color-ink-2);
+    cursor: pointer;
+  }
+  .stamp-quiet:hover {
+    color: var(--color-ink);
   }
 
   /* An absent value, drawn rather than left blank. */

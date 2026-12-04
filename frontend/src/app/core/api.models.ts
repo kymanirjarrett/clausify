@@ -32,9 +32,13 @@ export interface ContractSummary {
   pageCount: number;
   status: ContractStatus;
   uploadedAt: string;
+  /** FR-4: the analysis's 0 to 100 score and band for the dashboard; null until analyzed. */
+  overallScore: number | null;
+  riskLevel: RiskLevel | null;
 }
 
-export interface ContractDetail extends ContractSummary {
+/** The detail endpoint does not send the risk fields; the contract page reads them from the analysis. */
+export interface ContractDetail extends Omit<ContractSummary, 'overallScore' | 'riskLevel'> {
   failureReason: string | null;
   analyzedAt: string | null;
 }

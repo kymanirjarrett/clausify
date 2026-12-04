@@ -1,6 +1,8 @@
 package com.clausify.contract;
 
 import com.clausify.TestcontainersConfiguration;
+import com.clausify.analysis.Analysis;
+import com.clausify.analysis.RiskLevel;
 import com.clausify.user.User;
 import com.clausify.user.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -15,8 +17,10 @@ import org.springframework.data.domain.Sort;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.groups.Tuple.tuple;
 
 /** Real MySQL with Flyway V1 to V5: proves the mapping matches the migration and the ownership queries. */
 @DataJpaTest
@@ -81,6 +85,32 @@ class ContractRepositoryTest {
         assertThat(page.getTotalElements()).isEqualTo(3);
         assertThat(page.getContent()).extracting(ContractSummaryResponse::filename)
                 .containsExactly("maria-2.pdf", "maria-1.pdf");
+    }
+
+    @Test
+    void findSummariesByUserIdIncludesRiskOnlyOnceAnalyzed() {
+        User maria = user("maria@example.com");
+        Contract waiting = contracts.save(Contract.uploaded(maria, "waiting.pdf", 1, 1, "text", T0));
+        Contract analyzed = Contract.uploaded(maria, "analyzed.pdf", 1, 1, "text", T0.plusSeconds(1));
+        analyzed.markAnalyzing();
+        analyzed.markAnalyzed(T0.plusSeconds(30));
+        contracts.save(analyzed);
+        entityManager.persist(new Analysis(null, analyzed, 72, RiskLevel.MEDIUM, "NDA", "Summary.", "test-model",
+                1000L, new ArrayList<>(), null));
+        entityManager.flush();
+        entityManager.clear();
+
+        Page<ContractSummaryResponse> page = contracts.findSummariesByUserId(maria.getId(),
+                PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "uploadedAt")));
+
+        // The left join keeps the contract without an analysis instead of dropping it.
+        assertThat(page.getTotalElements()).isEqualTo(2);
+        assertThat(page.getContent())
+                .extracting(ContractSummaryResponse::id, ContractSummaryResponse::overallScore,
+                        ContractSummaryResponse::riskLevel)
+                .containsExactly(
+                        tuple(analyzed.getId(), 72, RiskLevel.MEDIUM),
+                        tuple(waiting.getId(), null, null));
     }
 
     @Test

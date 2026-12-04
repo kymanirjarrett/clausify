@@ -43,6 +43,10 @@ export class ContractDetailPage {
   protected readonly downloadError = signal<string | null>(null);
   protected readonly retrying = signal(false);
   protected readonly retryError = signal<string | null>(null);
+  /** FR-8: true while the inline confirm step is showing. */
+  protected readonly confirmingDelete = signal(false);
+  protected readonly deleting = signal(false);
+  protected readonly deleteError = signal<string | null>(null);
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   protected readonly contractNumber = contractNumber;
@@ -103,6 +107,31 @@ export class ContractDetailPage {
       error: (error) => {
         this.retrying.set(false);
         this.retryError.set(toApiError(error).message);
+      },
+    });
+  }
+
+  /** FR-8: first click only asks to confirm; nothing is deleted until confirmDelete. */
+  protected askDelete(): void {
+    this.deleteError.set(null);
+    this.confirmingDelete.set(true);
+  }
+
+  /** FR-8: Cancel deletes nothing. */
+  protected cancelDelete(): void {
+    this.confirmingDelete.set(false);
+  }
+
+  /** FR-8: deletes the contract, then returns to the dashboard, where it no longer appears. */
+  protected confirmDelete(id: number): void {
+    this.deleting.set(true);
+    clearTimeout(this.timer);
+    this.contracts.delete(id).subscribe({
+      next: () => void this.router.navigate(['/app']),
+      error: (error) => {
+        this.deleting.set(false);
+        this.confirmingDelete.set(false);
+        this.deleteError.set(toApiError(error).message);
       },
     });
   }

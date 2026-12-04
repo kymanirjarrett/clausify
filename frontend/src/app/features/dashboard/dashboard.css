@@ -4,11 +4,17 @@
 .register th:first-child, .register td:first-child { padding-left: 0.25rem; max-width: 26rem; }
 .register thead th { padding-top: 0.85rem; padding-bottom: 0.6rem; }
 .register tbody tr { position: relative; transition: background-color 160ms var(--ease-out-expo); }
-.register tbody tr:hover { background: rgb(251 252 250 / 0.9); }
+.register tbody tr:hover { background: var(--color-sheet); }
 /* The whole row is the link target; the anchor's box covers it. */
 .row-link { display: block; min-width: 0; }
 .row-link::after { content: ''; position: absolute; inset: 0; }
 .row-link:focus-visible { outline: none; }
+/* FR-8: row buttons sit above the row link's full-row click target, so they stay clickable. */
+.row-action { position: relative; z-index: 1; }
+/* Shrink Status and Actions to their content so they sit together and the Document column takes the extra width. */
+@media (min-width: 640px) {
+  .register .cell-risk, .register th.cell-status, .register td.cell-status, .register .cell-action { width: 1%; white-space: nowrap; }
+}
 .register tbody tr:has(.row-link:focus-visible) { outline: 2px solid var(--color-blue); outline-offset: -2px; }
 .row-link:hover span:first-child { text-decoration: underline; text-underline-offset: 0.22em; }
 .row-new { animation: arrive 1600ms var(--ease-out-expo); }
@@ -21,6 +27,8 @@
   .register td { padding: 0; border: 0; }
   .register td:first-child { grid-column: 1; grid-row: 1; max-width: none; padding: 0; }
   .register .cell-status { grid-column: 2; grid-row: 1; align-self: start; }
+  .register .cell-action { grid-column: 2; grid-row: 2; justify-self: end; padding-top: 0.35rem; }
+  .register .cell-risk { grid-column: 1; grid-row: 3; padding-top: 0.35rem; }
   .register .cell-meta { grid-row: 2; display: inline; font-family: var(--font-mono); font-size: 0.75rem;
     color: var(--color-ink-3); text-align: left; padding-top: 0.35rem; }
   .register tbody tr { grid-template-areas: none; }
