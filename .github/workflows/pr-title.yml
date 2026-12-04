@@ -1,9 +1,10 @@
 name: PR title
 
-# pull_request_target runs in the base repo's context so it can read PR metadata;
-# it never checks out PR code, so it is safe for PRs from forks.
+# pull_request, not pull_request_target: GitHub blocks pull_request_target by
+# default in public repos, and this check only reads the title, so fork PRs'
+# read-only token is enough.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, synchronize]
 
 permissions:
